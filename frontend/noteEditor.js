@@ -1,6 +1,6 @@
 import { Editor } from '@tiptap/core'
 import StarterKit from '@tiptap/starter-kit'
-import { updateRepoNote } from './index'
+import { updateRepoNote, getRepoNote } from './index'
 
 // Extra extensions
 import Underline from '@tiptap/extension-underline'
@@ -33,6 +33,9 @@ const editorBlocksBtns = document.getElementById("editorBlocksBtns");
 const editorAlignBtns = document.getElementById("editorAlignBtns");
 const editorClearBtns = document.getElementById("editorClearBtns");
 
+const pinNote = document.getElementById("pinNote");
+const pinNoteLabel = document.getElementById("pinNoteLabel");
+
 let isTextFormatOpen = false;
 let isHeadingsOpen = false;
 let isListsOpen = false;
@@ -40,37 +43,11 @@ let isBlocksOpen = false;
 let isAlignOpen = false;
 let isClearOpen = false;
 
-const editor = new Editor({
-    element: document.querySelector('#editor'),
-    extensions: [
-      StarterKit,
-      Underline,
-      Link.configure({ openOnClick: false }),
-      Image,
-      TextAlign.configure({ types: ['heading', 'paragraph'] }),
-      Highlight,
-      Subscript,
-      Superscript,
-      TaskList,
-      TaskItem.configure({ nested: true }),
-      Placeholder.configure({
-        placeholder: 'Start typing...',
-      })
-    ],
-    content: '',
-
-    onUpdate({ editor }) {
-        const content = editor.getHTML();
-        localStorage.setItem("noteContent", content);
-
-        clearTimeout(saveTimeout)
-        saveTimeout = setTimeout( async () => {
-            if (content !== lastSaved) {
-                await updateRepoNote(localStorage.getItem("currentRepo"), localStorage.getItem("noteId"), localStorage.getItem("noteName"), localStorage.getItem("noteContent"));
-                lastSaved = content
-            }
-        }, 2000)
-    }
+let editor = new Editor({
+  element: document.querySelector('#editor'),
+  extensions: [
+    StarterKit,
+  ]
 })
 
 function setNoteName() {
@@ -80,16 +57,58 @@ function setNoteName() {
     }
 }
 
-function showNoteContent() {
+function loadNoteContent() {
+    editor.destroy()
+
+    editor = new Editor({
+        element: document.querySelector('#editor'),
+        extensions: [
+        StarterKit,
+        Underline,
+        Link.configure({ openOnClick: false }),
+        Image,
+        TextAlign.configure({ types: ['heading', 'paragraph'] }),
+        Highlight,
+        Subscript,
+        Superscript,
+        TaskList,
+        TaskItem.configure({ nested: true }),
+        Placeholder.configure({
+            placeholder: 'Start typing...',
+        })
+        ],
+        content: '',
+
+        onUpdate({ editor }) {
+            const content = editor.getHTML();
+            localStorage.setItem("noteContent", content);
+
+            clearTimeout(saveTimeout)
+            saveTimeout = setTimeout( async () => {
+                if (content !== lastSaved) {
+                    await updateRepoNote(localStorage.getItem("currentRepo"), localStorage.getItem("noteId"), localStorage.getItem("noteName"), localStorage.getItem("noteContent"));
+                    lastSaved = content
+                }
+            }, 2000)
+        }
+    })
+}
+
+async function persistNoteContent() {
     const saved = localStorage.getItem("noteContent");
     if (saved) {
         editor.commands.setContent(saved);
+        const data = await getRepoNote(parseInt(localStorage.getItem("noteId")))
+        if (data.is_pinned) {
+            pinNote.classList.remove("material-icons-outlined");
+            pinNote.classList.add("material-icons");
+            pinNoteLabel.textContent = "PINNED";
+        } else {
+            pinNote.classList.remove("material-icons");
+            pinNote.classList.add("material-icons-outlined");
+            pinNoteLabel.textContent = "PIN";
+        }
     }
-}
-
-export function clearhistory() {
-    //const content = editor.getHTML();
-    //editor.commands.setContent(content, false);
 }
 
 function saveToLocalStorage(noteContent, noteName, noteId) {
@@ -99,9 +118,11 @@ function saveToLocalStorage(noteContent, noteName, noteId) {
 }
 
 export function getNoteContent(noteContent, noteName, noteId) {
+    console.log(noteContent)
     saveToLocalStorage(noteContent, noteName, noteId);
-    setNoteName()
-    showNoteContent();
+    setNoteName();
+    loadNoteContent();
+    persistNoteContent();
 }
 
 openEditorTextFormattingBtn.addEventListener("click", () => {
@@ -290,4 +311,4 @@ function checkIsActive() {
     const tools = ['bold', 'italic', 'underline', 'strike', '']
 }
 setNoteName();
-showNoteContent();
+persistNoteContent();

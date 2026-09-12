@@ -6,34 +6,33 @@ const userRouter = require('./routes/users')
 const authRouter = require('./routes/auth')
 const repoRouter = require('./routes/repos')
 const filesRouter = require('./routes/files')
+const errorHandler = require('./middleware/errorHandler')
 const cors = require('cors')
 const cookieParser = require('cookie-parser')
 
 app.use(cors({
-    origin: 'http://localhost:5500',
+    origin: process.env.CLIENT_URL || 'http://localhost:5500',
     credentials: true
 }))
 app.use(express.json())
 app.use(cookieParser())
-app.use('/users', userRouter)
-app.use('/auth', authRouter)
-app.use('/repos', repoRouter)
-app.use('/files', filesRouter)
+app.use('/api/users', userRouter)
+app.use('/api/auth', authRouter)
+app.use('/api/repos', repoRouter)
+app.use('/api/files', filesRouter)
 
 app.use((req, res) => {
     res.status(404).json({ message: 'route not found'});
 })
 
-app.use((err, req, res, next) => {
-    console.error(err.stack)
-    res.status(500).json({ message: 'something went wrong'})
-})
+app.use(errorHandler)
 
 pool.query('SELECT 1')
   .then(() => {
     console.log('Database connected')
-    app.listen(3000, () => {
-      console.log('Server running on http://localhost:3000')
+    const PORT = process.env.PORT || 3000
+    app.listen(PORT, () => {
+      console.log(`Server running on http://localhost:${PORT}`)
     })
   })
   .catch((err) => {

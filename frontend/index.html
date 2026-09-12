@@ -50,12 +50,17 @@
                         <h1>HOME</h1>
                     </div>
                     <div id="headerCurrentUserLabelContainer" class="Header-Current-User-Label-Container"></div>
+                    <div id="userMenu" class="User-Menu Hide">
+                        <div>
+                            <button id="menuLogourBtn">Logout</button>
+                        </div>
+                    </div>
                 </div>
                 <div class="Top-Bar-Btns-Container">
                     <div>
                         <button id="openStudyReposBtn" class="Top-Bar-Btn">STUDY REPOS</button>
                         <button id="openStudyGoals" class="Top-Bar-Btn">STUDY GOALS</button>
-                        <button class="Top-Bar-Btn">SCHEDULE</button>
+                        <button id="openScheduleBtn" class="Top-Bar-Btn">SCHEDULE</button>
                         <button id="openDocumentsBtn" class="Top-Bar-Btn">DOCUMENTS</button>
                         <button class="Top-Bar-Btn">ANALYTICS</button>
                         <button id="openSettingsBtn" class="Top-Bar-Btn">SETTINGS</button>
@@ -107,7 +112,7 @@
                     <div class="Sumary-Container-Label">
                         <p>UPCOMING</p>
                     </div>
-                    <div class="Summary-Content">
+                    <div id="upcomingEventsSummary" class="Summary-Content">
                         <p>Nothing upcoming</p>
                     </div>
                 </div>
@@ -258,12 +263,17 @@
                         <button id="addFlashcardBtn" class="Top-Bar-Btn"> + ADD FLASHCARD</button>
                         <button id="addDocumentBtn" class="Top-Bar-Btn"> + ADD DOCUMENT</button>
                         <button id="editStudyRepoBtn" class="Top-Bar-Btn">EDIT STUDYREPO</button>
+                        <div id="studyRepomenu" class="Study-Repo-Menu"></div>
                         <div id="studyRepoEditBtns" class="Hide">
                             <button id="editStudyRepoCancelBtn" class="Top-Bar-Btn">CANCEL</button>
                             <button id="editStudyRepoSelectBtn" class="Top-Bar-Btn">SELECT</button>
                         </div>
+                        <button id="deleteStudyRepoBtn" class="Top-Bar-Btn">DELETE STUDYREPO</button>
                         <button class="Top-Bar-Btn">VIEW ANALYTICS</button>
-                        <button class="Top-Bar-Btn material-icons">star</button>
+                        <button id="studyRepoStarBtn" class="Top-Bar-Btn">
+                            <span id="studyRepoStar" class="material-icons">star_outline</span>
+                            <p id="starLabel">STAR</p>
+                        </button>
                     </div>
                 </div>
             </div>
@@ -330,6 +340,15 @@
                             <button id="editorClearFormattingBtn" class="Top-Bar-Btn">CLEAR FORMATTING</button>
                             <button id="editorClearBlocksBtn" class="Top-Bar-Btn">CLEAR BLOCKS</button>
                         </div>
+                        <div>
+                            <button id="deleteNoteBtn" class="Top-Bar-Btn">DELETE NOTE</button>
+                        </div>
+                        <div>
+                            <button id="pinNoteBtn" class="Top-Bar-Btn">
+                                <span id="pinNote" class="material-icons-outlined">push_pin</span>
+                                <p id="pinNoteLabel">PIN</p>
+                            </button>
+                        </div>
                         <button class="Top-Bar-Btn material-icons">star</button>
                     </div>
                 </div>
@@ -351,7 +370,12 @@
                         <button id="folderAddFolderBtn" class="Top-Bar-Btn"> + ADD FOLDER</button>
                         <button id="folderAddNoteBtn" class="Top-Bar-Btn"> + ADD NOTE</button>
                         <button id="folderAddFlashcardBtn" class="Top-Bar-Btn"> + ADD FLASHCARD</button>
-                        <button class="Top-Bar-Btn">EDIT FOLDER</button>
+                        <button id="editFolderBtn" class="Top-Bar-Btn">EDIT FOLDER</button>
+                        <div id="folderEditBtns" class="Hide">
+                            <button id="editFolderCancelBtn" class="Top-Bar-Btn">CANCEL</button>
+                            <button class="Top-Bar-Btn">SELECT</button>
+                        </div>
+                        <button id="folderDeleteBtn" class="Top-Bar-Btn">DELETE FOLDER</button>
                         <button class="Top-Bar-Btn material-icons">star</button>
                     </div>
                 </div>
@@ -455,9 +479,7 @@
                             <button id="editGoalsCancelBtn" class="Top-Bar-Btn">CANCEL</button>
                             <button id="editGoalsSelectBtn" class="Top-Bar-Btn">SELECT</button>
                         </div>
-                        <button id="setStreakConditionBtn" class="Top-Bar-Btn">SET STREAK CONDITION</button>
-                        <button id="cancelStreakConditionBtn" class="Top-Bar-Btn Hide">CANCEL SET STREAK</button>
-                        <button id="confirmStreakConditionBtn" class="Top-Bar-Btn Hide">CONFIRM</button>
+                        <button id="viewGoalsHistoryBtn" class="Top-Bar-Btn">VIEW HISTORY</button>
                         <button class="Top-Bar-Btn material-icons">star</button>
                     </div>
                 </div>
@@ -478,24 +500,31 @@
             <div class="Create-Study-Repo-Content">
                 <div class="Create-Repo-Inputs-Containers">
                     <div class="Create-Repo-Inputs-Container">
-                        <p class="createRepoLabel">GOAL TIMEFRAME</p>
-                        <div>
-                            <button id="dailyGoalBtn" class="Top-Bar-Btn">DAILY</button>
-                            <button id="weeklyGoalBtn" class="Top-Bar-Btn">WEEKLY</button>
-                            <button id="monthlyGoalBtn" class="Top-Bar-Btn">MONTHLY</button>
-                            <button id="yearlyGoalBtn" class="Top-Bar-Btn">YEARLY</button>
-                            <button id="customGoalBtn" class="Top-Bar-Btn">CUSTOM</button>
+                        <p class="createRepoLabel">SELECT A TIMEFRAME</p>
+                        <div class="Goal-Timeframes-Container">
+                            <button id="dailyGoalBtn">DAILY</button>
+                            <button id="weeklyGoalBtn">WEEKLY</button>
+                            <button id="monthlyGoalBtn">MONTHLY</button>
+                            <button id="yearlyGoalBtn">YEARLY</button>
+                            <button id="customGoalBtn">CUSTOM</button>
                         </div>
                         <div id="datePickerContainer" class="Hide">
                             <input id="end-date-picker" type="text" placeholder="SELECT END DATE">
                         </div>
                     </div>
                     <div class="Create-Repo-Inputs-Container">
+                        <p class="createRepoLabel">GOAL REPEAT</p>
+                        <div class="Goal-Timeframes-Container">
+                            <button id="repeatGoalYesBtn">YES</button>
+                            <button id="repeatGoalNoBtn">NO</button>
+                        </div>
+                    </div>
+                    <div class="Create-Repo-Inputs-Container">
                         <p class="createRepoLabel">GOAL TYPE</p>
-                        <div>
-                            <button id="studyTimeGoal" class="Top-Bar-Btn">STUDY TIME</button>
-                            <button id="notesToReviewGoal" class="Top-Bar-Btn">NOTES TO REVIEW</button>
-                            <button id="flashcardsToReviewGoal" class="Top-Bar-Btn">FLASHCARDS TO REVIEW</button>
+                        <div class="Goal-Timeframes-Container">
+                            <button id="studyTimeGoal">STUDY TIME</button>
+                            <button id="notesToReviewGoal">NOTES TO REVIEW</button>
+                            <button id="flashcardsToReviewGoal">FLASHCARDS TO REVIEW</button>
                         </div>
                     </div>
                     <div class="Create-Repo-Inputs-Container">
@@ -518,7 +547,7 @@
                         <div id="numNotesContainer" class="duration-group Hide">
                             <div class="stepper">
                                 <button type="button" id="dec-notes">−</button>
-                                <span id="notes-value">5</span>
+                                <span id="notes-value">1</span>
                                 <label>notes</label>
                                 <button type="button" id="inc-notes">+</button>
                             </div>
@@ -527,7 +556,7 @@
                         <div id="numFlashcardsContainer" class="duration-group Hide">
                             <div class="stepper">
                                 <button type="button" id="dec-cards">−</button>
-                                <span id="cards-value">20</span>
+                                <span id="cards-value">1</span>
                                 <label>flashcards</label>
                                 <button type="button" id="inc-cards">+</button>
                             </div>
@@ -541,9 +570,105 @@
                 </div>
             </div>
         </div>
+        <div id="studyRepoSchedulePageWrapper" class="Study-Repos-Page-Wrapper Hide">
+            <div class="Top-Bar">
+                <div class="Top-Bar-Header-Container">
+                    <div class="App-Label-Container">
+                        <button id="studyRepoScheduleBackBtn" class="Header-Label-Btn">BACK</button>
+                    </div>
+                    <div class="Header-Page-Label-Container">
+                        <h1>SCHEDULE</h1>
+                    </div>
+                </div>
+                <div class="Top-Bar-Btns-Container">
+                    <div>
+                        <button id="addEventBtn" class="Top-Bar-Btn">+ ADD EVENT</button>
+                        <button class="Top-Bar-Btn material-icons">star</button>
+                    </div>
+                </div>
+            </div>
+            <div id="scheduleContentContainer" class="Page-Content">
+                <div class="Schedule-Calendar-Container" id="calendar"></div>
+            </div>
+        </div>
+        <div id="addEventPageWrapper" class="Study-Repos-Page-Wrapper Hide">
+            <div class="Top-Bar">
+                <div class="Top-Bar-Header-Container">
+                    <div class="App-Label-Container">
+                        <button id="addEventBackBtn" class="Header-Label-Btn">BACK</button>
+                    </div>
+                    <div class="Header-Page-Label-Container">
+                        <h1>ADD EVENT</h1>
+                    </div>
+                </div>
+            </div>
+            <div class="Create-Study-Repo-Content">
+                <div class="Create-Repo-Inputs-Containers">
+                    <div class="Create-Repo-Inputs-Container">
+                        <p class="createRepoLabel">ENTER TITLE</p>
+                        <input id="eventTitleInput" class="createRepoNameInput" type="text" placeholder="Enter the title of the event.....">
+                    </div>
+                    <div class="Create-Repo-Inputs-Container">
+                        <p class="createRepoLabel">SELECT A TYPE</p>
+                        <div class="Goal-Timeframes-Container">
+                            <div id="typesContainer" class="Event-Types-Container">
+                                <button id="addEventTypeBtn">+ ADD TYPE</button>
+                                <button id="editEventTypeBtn">EDIT</button>
+                                <button id="cancelEditEventTypeBtn" class="Hide">CANCEL</button>
+                                <button id="renameEventTypeBtn" class="Hide">RENAME</button>
+                                <button id="deleteEventTypeBtn" class="Hide">DELETE</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="Create-Repo-Inputs-Container">
+                        <p class="createRepoLabel">SELECT A REPO</p>
+                        <div id="selectRepoContainer" class="Goal-Timeframes-Container">
+                        </div>
+                    </div>
+                    <div class="Create-Repo-Inputs-Container">
+                        <p class="createRepoLabel">SELECT DURATION</p>
+                        <div class="Goal-Timeframes-Container">
+                            <div class="timeDateCon">
+                                <button id="startDateInputBtn">
+                                    <p>SELECT START DATE</p>
+                                </button>
+                                <input id="startDatePickerInput" type="text">
+                            </div>
+                            <div class="timeDateCon">
+                                <button id="startTimeInputBtn">
+                                    <p>SELECT START TIME</p>
+                                </button>
+                                <input id="startTimePickerInput" type="text">
+                            </div>
+                        </div>
+                        <div class="Goal-Timeframes-Container">
+                            <div class="timeDateCon">
+                                <button id="endDateInputBtn">
+                                    <p>SELECT END DATE</p>
+                                </button>
+                                <input id="endDatePickerInput" type="text">
+                            </div>
+                            <div class="timeDateCon">
+                                <button id="endTimeInputBtn">
+                                    <p>SELECT END TIME</p>
+                                </button>
+                                <input id="endTimePickerInput" type="text">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="Create-Repo-Inputs-Container">
+                        <p class="createRepoLabel">SELECT COLOUR</p>
+                        <div id="picker"></div>
+                    </div>
+                    <div id="addEventPageMessageBox" class="Message-Box Hide"></div>
+                    <div class="Create-Repo-Btns-Container">
+                        <button id="saveEventBtn">SAVE</button>
+                        <button id="cancelEventBtn">CANCEL</button>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
-
-    <div id="dialogWrapper" class="Dialog-Wrapper Hide"></div>
 
     <div id="fileFullViewerWrapper" class="Full-Viewer Hide">
         <div class="Top-Bar">
@@ -557,8 +682,10 @@
             </div>
             <div class="Top-Bar-Btns-Container">
                 <div>
-                    <button class="Top-Bar-Btn">DELETE</button>
-                    <button class="Top-Bar-Btn">FAVOURITE</button>
+                    <button id="viewerDocumentDeleteBtn" class="Top-Bar-Btn">DELETE</button>
+                    <button id="favouriteBtn" class="Top-Bar-Btn">
+                        <span id="favouriteIcon" class="material-icons in-btn-size">favorite_border</span>
+                        <p>FAVOURITE</p></button>
                     <button class="Top-Bar-Btn material-icons">star</button>
                 </div>
             </div>
@@ -566,8 +693,75 @@
         <div id="viewerDocumentContentContainer" class="Page-Content"></div>
     </div>
 
+    <div id="eventEditModal" class="Event-Edit-Modal Hide">
+        <div class="Create-Repo-Inputs-Containers">
+            <div class="Create-Repo-Inputs-Container">
+                <p class="createRepoLabel">ENTER TITLE</p>
+                <input id="eventTitleInputModal" class="createRepoNameInput" type="text" placeholder="Enter the title of the event.....">
+            </div>
+            <div class="Types-And-Repos-Con">
+                <div class="Create-Repo-Inputs-Container">
+                    <p class="createRepoLabel">SELECT A TYPE</p>
+                    <div class="Goal-Timeframes-Container">
+                        <div id="typesContainerModal" class="Event-Types-Container"></div>
+                    </div>
+                </div>
+                <div class="Create-Repo-Inputs-Container">
+                    <p class="createRepoLabel">SELECT A REPO</p>
+                    <div id="selectRepoContainerModal" class="Goal-Timeframes-Container">
+                    </div>
+                </div>
+            </div>
+            <div class="Duration-Colour-Con">
+                <div class="Create-Repo-Inputs-Container">
+                    <p class="createRepoLabel">SELECT DURATION</p>
+                    <div class="Goal-Timeframes-Container EventTimeDate">
+                        <div class="timeDateCon">
+                            <button id="startDateInputBtnModal">
+                                <p>SELECT START DATE</p>
+                            </button>
+                            <input id="startDatePickerInputModal" type="text">
+                        </div>
+                        <div class="timeDateCon">
+                            <button id="startTimeInputBtnModal">
+                                <p>SELECT START TIME</p>
+                            </button>
+                            <input id="startTimePickerInputModal" type="text">
+                        </div>
+                    </div>
+                    <div class="Goal-Timeframes-Container EventTimeDate">
+                        <div class="timeDateCon">
+                            <button id="endDateInputBtnModal">
+                                <p>SELECT END DATE</p>
+                            </button>
+                            <input id="endDatePickerInputModal" type="text">
+                        </div>
+                        <div class="timeDateCon">
+                            <button id="endTimeInputBtnModal">
+                                <p>SELECT END TIME</p>
+                            </button>
+                            <input id="endTimePickerInputModal" type="text">
+                        </div>
+                    </div>
+                </div>
+                <div class="Create-Repo-Inputs-Container">
+                    <p class="createRepoLabel">SELECT COLOUR</p>
+                    <div id="pickerModal"></div>
+                </div>
+            </div>
+            <div id="addEventPageMessageBox" class="Message-Box Hide"></div>
+            <div class="Create-Repo-Btns-Container">
+                <button id="saveEventBtnModal">SAVE</button>
+                <button id="cancelEventBtnModal">CANCEL</button>
+                <button id="deleteEventBtnModal">DELETE</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="dialogWrapper" class="Dialog-Wrapper Hide"></div>
+
     <div id="flashcardViewerWrapper" class="Dialog-Wrapper Hide"></div>
-    
+
     <script type="module" src="index.js"></script>
     <script type="module" src="./noteEditor.js"></script>
 </body>

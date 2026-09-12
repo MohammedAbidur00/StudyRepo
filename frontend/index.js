@@ -1,7 +1,16 @@
-import { getNoteContent, clearhistory } from "./noteEditor";
+import { getNoteContent } from "./noteEditor";
+import { getEventTypes, createEventType, renameEventType, deleteEventType } from "./eventTypes";
+import { getEvents, createEvent, updateEvent, getEvent, deleteEvent } from "./events"
 import Chart from 'chart.js/auto';
 import flatpickr from "flatpickr";
 import "flatpickr/dist/flatpickr.css";
+import iro from '@jaames/iro';
+
+import { Calendar } from '@fullcalendar/core';
+import dayGridPlugin from '@fullcalendar/daygrid';
+import timeGridPlugin from '@fullcalendar/timegrid';
+import listPlugin from '@fullcalendar/list';
+import interactionPlugin from '@fullcalendar/interaction';
 
 const headerCurrentUserLabelContainer = document.getElementById("headerCurrentUserLabelContainer");
 const loginPageWrapper = document.getElementById("loginPageWrapper");
@@ -17,6 +26,8 @@ const addDocumentPageWrapper = document.getElementById("addDocumentPageWrapper")
 const studyRepoDocumentsPageWrapper = document.getElementById("studyRepoDocumentsPageWrapper");
 const goalsPageWrapper = document.getElementById("goalsPageWrapper");
 const createGoalPageWrapper = document.getElementById("createGoalPageWrapper");
+const studyRepoSchedulePageWrapper = document.getElementById("studyRepoSchedulePageWrapper");
+const addEventPageWrapper = document.getElementById("addEventPageWrapper");
 
 const goToRegisterBtn = document.getElementById("goToRegisterBtn");
 const goToLoginBtn = document.getElementById("goToLoginBtn");
@@ -38,6 +49,7 @@ const openSettingsBtn = document.getElementById("openSettingsBtn");
 const openStudyReposBtn = document.getElementById("openStudyReposBtn");
 const openCreateStudyRepoBtn = document.getElementById("openCreateStudyRepoBtn");
 const openDocumentsBtn = document.getElementById("openDocumentsBtn");
+const openScheduleBtn = document.getElementById("openScheduleBtn");
 
 const settingBackBtn = document.getElementById("settingBackBtn");
 const studyReposBackBtn = document.getElementById("studyReposBackBtn");
@@ -47,6 +59,7 @@ const studyRepoNoteBackBtn = document.getElementById("studyRepoNoteBackBtn");
 const studyRepoFolderBackBtn = document.getElementById("studyRepoFolderBackBtn");
 const addDocumentBackBtn = document.getElementById("addDocumentBackBtn");
 const studyRepoDocumentsBackBtn = document.getElementById("studyRepoDocumentsBackBtn");
+const studyRepoScheduleBackBtn = document.getElementById("studyRepoScheduleBackBtn");
 const createFlashcardBackBtn = document.getElementById("createFlashcardBackBtn");
 const goalsBackBtn = document.getElementById("goalsBackBtn");
 const createGoalBackBtn = document.getElementById("createGoalBackBtn");
@@ -135,10 +148,127 @@ const numFlashcardsContainer = document.getElementById("numFlashcardsContainer")
 
 const recentGoalsSummary = document.getElementById("recentGoalsSummary");
 
-const goalDurationOrNumConLabel = document.getElementById("goalDurationOrNumConLabel")
-const setStreakConditionBtn = document.getElementById("setStreakConditionBtn");
-const cancelStreakConditionBtn = document.getElementById("cancelStreakConditionBtn");
-const confirmStreakConditionBtn = document.getElementById("confirmStreakConditionBtn");
+const goalDurationOrNumConLabel = document.getElementById("goalDurationOrNumConLabel");
+const menuLogourBtn = document.getElementById("menuLogourBtn");
+
+const repeatGoalYesBtn = document.getElementById("repeatGoalYesBtn");
+const repeatGoalNoBtn = document.getElementById("repeatGoalNoBtn");
+
+const favouriteBtn = document.getElementById("favouriteBtn");
+const favouriteIcon = document.getElementById("favouriteIcon");
+
+const viewerDocumentDeleteBtn = document.getElementById("viewerDocumentDeleteBtn");
+
+const userMenu = document.getElementById("userMenu");
+const addEventBtn = document.getElementById("addEventBtn");
+const addEventBackBtn = document.getElementById("addEventBackBtn");
+
+const deleteStudyRepoBtn = document.getElementById("deleteStudyRepoBtn");
+const deleteNoteBtn = document.getElementById("deleteNoteBtn");
+
+const folderDeleteBtn = document.getElementById("folderDeleteBtn");
+const folderAddFlashcardBtn = document.getElementById("folderAddFlashcardBtn");
+const editFolderBtn = document.getElementById("editFolderBtn");
+const folderEditBtns = document.getElementById("folderEditBtns");
+const editFolderCancelBtn = document.getElementById("editFolderCancelBtn")
+
+const startDateInputBtn = document.getElementById("startDateInputBtn");
+const startTimeInputBtn = document.getElementById("startTimeInputBtn");
+const endDateInputBtn = document.getElementById("endDateInputBtn");
+const endTimeInputBtn = document.getElementById("endTimeInputBtn");
+
+const startDateInputBtnModal = document.getElementById("startDateInputBtnModal");
+const startTimeInputBtnModal = document.getElementById("startTimeInputBtnModal");
+const endDateInputBtnModal = document.getElementById("endDateInputBtnModal");
+const endTimeInputBtnModal = document.getElementById("endTimeInputBtnModal");
+
+const addEventTypeBtn = document.getElementById("addEventTypeBtn");
+const editEventTypeBtn = document.getElementById("editEventTypeBtn");
+const typesContainer = document.getElementById("typesContainer");
+const cancelEditEventTypeBtn = document.getElementById("cancelEditEventTypeBtn");
+const deleteEventTypeBtn = document.getElementById("deleteEventTypeBtn");
+const renameEventTypeBtn = document.getElementById("renameEventTypeBtn");
+const selectRepoContainer = document.getElementById("selectRepoContainer");
+const eventTitleInput = document.getElementById("eventTitleInput");
+
+const startDatePickerInput = document.getElementById("startDatePickerInput");
+const startTimePickerInput = document.getElementById("startTimePickerInput");
+const endDatePickerInput = document.getElementById("endDatePickerInput");
+const endTimePickerInput = document.getElementById("endTimePickerInput");
+
+const saveEventBtn = document.getElementById("saveEventBtn");
+const cancelEventBtn = document.getElementById("cancelEventBtn");
+const addEventPageMessageBox = document.getElementById("addEventPageMessageBox")
+const upcomingEventsSummary = document.getElementById("upcomingEventsSummary");
+
+const eventEditModal = document.getElementById("eventEditModal");
+const typesContainerModal = document.getElementById("typesContainerModal");
+const eventTitleInputModal = document.getElementById("eventTitleInputModal");
+const selectRepoContainerModal = document.getElementById("selectRepoContainerModal");
+const cancelEventBtnModal = document.getElementById("cancelEventBtnModal");
+const deleteEventBtnModal = document.getElementById("deleteEventBtnModal")
+const saveEventBtnModal = document.getElementById("saveEventBtnModal");
+
+const startDatePickerInputModal = document.getElementById("startDatePickerInputModal");
+const startTimePickerInputModal = document.getElementById("startTimePickerInputModal");
+const endDatePickerInputModal = document.getElementById("endDatePickerInputModal");
+const endTimePickerInputModal = document.getElementById("endTimePickerInputModal");
+
+const studyRepoStarBtn = document.getElementById("studyRepoStarBtn");
+const studyRepoStar = document.getElementById("studyRepoStar");
+const starLabel = document.getElementById("starLabel");
+
+const pinNoteBtn = document.getElementById("pinNoteBtn");
+const pinNote = document.getElementById("pinNote");
+const pinNoteLabel = document.getElementById("pinNoteLabel");
+
+const colorPicker = new iro.ColorPicker('#picker', {
+    width: 250,
+    color: "rgb(255, 0, 0)",
+    borderWidth: 2,
+    borderColor: "#000",
+    layout: [
+        {
+            component: iro.ui.Box,
+        },
+        {
+            component: iro.ui.Slider,
+            options: {
+               id: 'hue-slider',
+               sliderType: 'hue'
+            }
+        }
+    ]
+});
+const colorPickerModal = new iro.ColorPicker('#pickerModal', {
+    width: 250,
+    color: "rgb(255, 0, 0)",
+    borderWidth: 2,
+    borderColor: "#000",
+    layout: [
+        {
+            component: iro.ui.Box,
+        },
+        {
+            component: iro.ui.Slider,
+            options: {
+               id: 'hue-slider',
+               sliderType: 'hue'
+            }
+        }
+    ]
+});
+
+let hex;
+let hexModal;
+
+colorPicker.on('color:change', function(color) {
+    hex = color.hexString;
+});
+
+colorPickerModal.on('color:change', function(color) {
+    hexModal = color.hexString;
+});
 
 let repoToDelete = "";
 let isMultiSelect = false;
@@ -146,25 +276,38 @@ let reposToDelete = [];
 
 let hours = 0
 let minutes = 30;
-let noteCount = 5;
-let cardCount = 20;
+let noteCount = 1;
+let cardCount = 1;
 
 const editStudyRepoBtn = document.getElementById("editStudyRepoBtn");
 let studyRepoEditMode = false;
+let folderEditMode = false;
 
 let folderToDelete = "";
 let noteToDelete = "";
 let documentToDelete = "";
+let flashcardToDelete = "";
+let selectedEvent = "";
 
 let showCalendar = false;
-let timeframeOption = "";
+let timeframeOption = "daily";
 let goalTypeOption = "study_time";
+let isGoalRepeat = false;
 let endTime = "";
 
 let chartInstance = null;
 
-let goalSelectionMode = false;
-let goalsSelected = [];
+let isMenuOpen = false
+
+let eventTypesSelected = [];
+
+let isAfterNoteDeletion = false;
+let isAfterFolderDeletion = false;
+
+let isEventTypesEditMode = false;
+
+let eventTypeSelected = "";
+let eventRepoSelected = "";
 
 const notesViewed = [];
 const flashcardsViewed = [];
@@ -192,11 +335,11 @@ document.getElementById('dec-notes').onclick = () => {
 };
 
 document.getElementById('inc-cards').onclick = () => {
-    cardCount += 5;
+    cardCount += 1;
     document.getElementById('cards-value').textContent = cardCount;
 };
 document.getElementById('dec-cards').onclick = () => {
-    cardCount = Math.max(5, cardCount - 5);
+    cardCount = Math.max(1, cardCount - 1);
     document.getElementById('cards-value').textContent = cardCount;
 };
 
@@ -354,6 +497,7 @@ class buildFolderContent {
         this.studyRepoFoldersElementsContainer.classList.add("Study-Repo-Content-Container-Elements");
         this.studyRepoNotesElementsContainer.classList.add("Study-Repo-Content-Container-Elements");
         this.studyRepoFlashcardsElementsContainer.classList.add("Study-Repo-Content-Container-Elements");
+        this.studyRepoFlashcardsElementsContainer.classList.add("flashcardsCon");
 
         this.studyRepoFoldersElementsContainer.id = "folderOfFoldersContainer";
         this.studyRepoNotesElementsContainer.id = "notesOfFolderContainer";
@@ -378,6 +522,25 @@ class buildFolderContent {
         folderContentContainer.appendChild(this.studyRepoFlashcardsContainer);
         folderContentContainer.appendChild(this.studyRepoFoldersContainer);
         folderContentContainer.appendChild(this.studyRepoNotesContainer);
+
+        folderDeleteBtn.addEventListener("click", () => {
+            folderToDelete = this.folderId;
+            dialogWrapper.classList.remove("Hide")
+            dialogWrapper.innerHTML = "";
+            document.body.style.overflow = "hidden";
+            const dialogText = "Are you sure you want to delete this folder?, If so it will be deleted permanently and you won't be able to get it back."
+            const btnsArr = [
+                {
+                    btnId: "comfirmFolderDeleteBtn",
+                    btnText: "Delete",
+                },
+                {
+                    btnId: "confirmFolderCancelBtn",
+                    btnText: "Cancel"
+                }
+            ]
+            new createDialog(dialogText, btnsArr)
+        })
 
         this.getFolders(this.folderId);
         this.getNotes(this.folderId);
@@ -414,8 +577,17 @@ class buildFolderContent {
 }
 
 class buildStudyRepoContent {
-    constructor(repoId) {
+    constructor(repoId, isStarred) {
         this.repoId = repoId
+        this.isStarred = isStarred
+
+        if (this.isStarred) {
+            studyRepoStar.textContent = "star";
+            starLabel.textContent = "STARRED"
+        } else {
+            studyRepoStar.textContent = "star_outline";
+            starLabel.textContent = "STAR"
+        }
 
         this.studyRepoDocumentsContainer = document.createElement("div");
         this.studyRepoFoldersContainer = document.createElement("div");
@@ -482,6 +654,25 @@ class buildStudyRepoContent {
         studyRepoContentContainer.appendChild(this.studyRepoFlashcardsContainer);
         studyRepoContentContainer.appendChild(this.studyRepoFoldersContainer);
         studyRepoContentContainer.appendChild(this.studyRepoNotesContainer);
+
+        deleteStudyRepoBtn.addEventListener("click", () => {
+            dialogWrapper.classList.remove("Hide")
+            dialogWrapper.innerHTML = "";
+            document.body.style.overflow = "hidden";
+            repoToDelete = this.repoId;
+            const dialogText = "Are you sure you want to delete this study repo?, If so it will be deleted permanently and you won't be able to get it back."
+            const btnsArr = [
+                {
+                    btnId: "comfirmDeleteBtn",
+                    btnText: "Delete",
+                },
+                {
+                    btnId: "confirmCancelBtn",
+                    btnText: "Cancel"
+                }
+            ]
+            new createDialog(dialogText, btnsArr)
+        })
 
         this.getFolders(this.repoId);
         this.getNotes(this.repoId);
@@ -601,10 +792,13 @@ class createFolderCards {
 }
 
 class createNoteCards {
-    constructor(noteId, noteName, noteContent, noteCon) {
+    constructor(noteId, noteName, noteContent, noteCon, noteRepo, isPinned, pinnedCon) {
         this.noteId = noteId;
         this.noteName = noteName;
         this.noteContent = noteContent;
+        this.noteCon = noteCon;
+        this.isPinned = isPinned;
+        this.pinnedCon = pinnedCon;
 
         this.noteCard = document.createElement("div");
         this.noteCardIconCon = document.createElement("div");
@@ -649,19 +843,25 @@ class createNoteCards {
 
         this.noteCard.appendChild(this.noteRemoveBtnCon)
 
-        noteCon.appendChild(this.noteCard);
+        if (this.isPinned) {
+            document.getElementById(pinnedCon).appendChild(this.noteCard);
+        } else {
+            this.noteCon.appendChild(this.noteCard);
+        }
 
         this.noteCard.addEventListener("click", async () => {
-            if (!notesViewed.includes(this.noteId)) {
-                notesViewed.push(this.noteId)
+            const note = await getRepoNote(this.noteId)
+            if (!(note.is_viewed)) {
+                await updateNotesView(this.noteId, true, noteRepo);
             }
-            setCurrentPage("noteEditorPage");
-            await showCurrentPage();
+
             if (this.noteContent === null) {
                 getNoteContent(' ', this.noteName, this.noteId);
             } else {
                 getNoteContent(this.noteContent, this.noteName, this.noteId);
             }
+            setCurrentPage("noteEditorPage");
+            await showCurrentPage();
         })
 
         this.noteRemoveBtn.addEventListener("click", (event) => {
@@ -687,13 +887,14 @@ class createNoteCards {
 }
 
 class createRecentDocumentCards {
-    constructor(fileId, fileName, fileUrl, fileType, fileSize, fileCreation) {
+    constructor(fileId, fileName, fileUrl, fileType, fileSize, fileCreation, fileFavourite) {
         this.fileId = fileId;
         this.fileName = fileName;
         this.fileUrl = fileUrl;
         this.fileType = fileType;
         this.fileSize = fileSize;
         this.fileCreation = fileCreation;
+        this.fileFavourite = fileFavourite;
 
         const timestamp = this.fileCreation;
 
@@ -755,7 +956,11 @@ class createRecentDocumentCards {
 
         this.card.appendChild(this.overlayCon)
 
-        recentDocumentsSummary.appendChild(this.card);
+        if (this.fileFavourite === true) {
+            document.getElementById("favouriteDocumentsCon").appendChild(this.card);
+        } else {
+            recentDocumentsSummary.appendChild(this.card);
+        }
 
         this.card.addEventListener("mouseenter", () => {
             this.overlayCon.classList.remove("Hide");
@@ -765,10 +970,17 @@ class createRecentDocumentCards {
             this.overlayCon.classList.add("Hide");
         })
 
-        this.viewBtn.addEventListener("click", () => {
+        this.viewBtn.addEventListener("click", async () => {
+            const fileData = await getRepoDocument(this.fileId)
             fileFullViewerWrapper.classList.remove("Hide");
             viewerDocumentContentContainer.innerHTML = "";
             documentName.textContent = this.fileName;
+            localStorage.setItem("currentFullSizeDoc", this.fileId)
+            if (fileData.is_favourite) {
+                favouriteIcon.innerText = "favorite";
+            } else {
+                favouriteIcon.innerText = "favorite_border";
+            }
             if (this.fileType.startsWith("image/")) {
                 const fullImgCon = document.createElement("div");
                 const fullImg = document.createElement("img");
@@ -798,13 +1010,14 @@ class createRecentDocumentCards {
 }
 
 class createDocumentCards {
-    constructor(fileId, fileName, fileUrl, fileType, fileSize, container) {
+    constructor(fileId, fileName, fileUrl, fileType, fileSize, container, fileFavourite) {
         this.fileId = fileId;
         this.fileName = fileName;
         this.fileUrl = fileUrl;
         this.fileType = fileType;
         this.fileSize = fileSize;
         this.container = container;
+        this.fileFavourite = fileFavourite;
 
         this.fileContainer = document.createElement("div");
         if (this.container == documentContentContainer) {
@@ -846,10 +1059,17 @@ class createDocumentCards {
             new createDialog(dialogText, btnsArr)
         })
 
-        this.fileContainer.addEventListener("click", () => {
+        this.fileContainer.addEventListener("click", async () => {
+            const fileData = await getRepoDocument(this.fileId)
             fileFullViewerWrapper.classList.remove("Hide");
             viewerDocumentContentContainer.innerHTML = "";
             documentName.textContent = this.fileName;
+            localStorage.setItem("currentFullSizeDoc", this.fileId)
+            if (fileData.is_favourite) {
+                favouriteIcon.innerText = "favorite";
+            } else {
+                favouriteIcon.innerText = "favorite_border";
+            }
             if (this.fileType.startsWith("image/")) {
                 const fullImgCon = document.createElement("div");
                 const fullImg = document.createElement("img");
@@ -887,11 +1107,39 @@ class createFlashcardCards {
         this.closeFullViewBtn.textContent = "Close";
         this.closeFullViewBtn.classList.add("closeFullViewBtn");
 
+        this.removeBtn = document.createElement("button");
+        this.removeBtn.classList.add("removeBtn")
+        this.removeBtn.classList.add("studyRepoElementremoveBtn")
+        this.removeBtn.textContent = "×";
+        this.removeBtn.classList.add("Hide");
+        this.flashcardCard.appendChild(this.removeBtn)
+
+        this.removeBtn.addEventListener("click", (event) => {
+            event.stopPropagation();
+            flashcardToDelete = this.flashcardId;
+            dialogWrapper.classList.remove("Hide")
+            dialogWrapper.innerHTML = "";
+            document.body.style.overflow = "hidden";
+            const dialogText = "Are you sure you want to delete this flashcard?, If so it will be deleted permanently and you won't be able to get it back."
+            const btnsArr = [
+                {
+                    btnId: "confirmFlashcardDeleteBtn",
+                    btnText: "Delete",
+                },
+                {
+                    btnId: "confirmFlashcardCancelBtn",
+                    btnText: "Cancel"
+                }
+            ]
+            new createDialog(dialogText, btnsArr)
+        })
+
         this.flashcardCardFull.appendChild(this.closeFullViewBtn)
 
-        this.flashcardCard.addEventListener("click", () => {
-            if (!flashcardsViewed.includes(this.flashcardId)) {
-                flashcardsViewed.push(this.flashcardId)
+        this.flashcardCard.addEventListener("click", async () => {
+            const flashcard = await getRepoFlashcard(this.flashcardId)
+            if (!(flashcard.is_viewed)) {
+                await updateFlashcardsView(this.flashcardId, true)
             }
             flashcardViewerWrapper.classList.remove("Hide")
             document.body.style.overflow = "hidden";
@@ -923,10 +1171,11 @@ class createFlashcardCards {
 }
 
 class createRecentReposCards {
-    constructor(repoId, repoName, lastAccessed) {
+    constructor(repoId, repoName, lastAccessed, isStarred) {
         this.repoId = repoId;
         this.repoName = repoName;
         this.lastAccessed = lastAccessed;
+        this.isStarred = isStarred;
 
         const dateObj = new Date(this.lastAccessed);
 
@@ -955,9 +1204,27 @@ class createRecentReposCards {
         this.cardDesCon.appendChild(this.cardDesConName);
         this.cardDesCon.appendChild(this.cardDesConCreation);
 
-        this.card.appendChild(this.cardDesCon);
+        this.goToBtnCon = document.createElement("div");
+        this.goToBtn = document.createElement("button");
+        this.goToBtn.textContent = "Go to StudyRepo";
+        this.goToBtnCon.appendChild(this.goToBtn)
+        this.goToBtnCon.classList.add("Go-To-Repo-Btn-Con")
 
-        recentStudyReposSummary.appendChild(this.card);
+        this.goToBtn.addEventListener("click", async () => {
+            localStorage.setItem("currentRepo", repoId)
+            setCurrentPage("studyRepoPage");
+            await showCurrentPage();
+            await startRepoSession();
+        })
+
+        this.card.appendChild(this.cardDesCon);
+        this.card.appendChild(this.goToBtnCon);
+
+        if (this.isStarred) {
+            document.getElementById("starredReposCon").appendChild(this.card);
+        } else {
+            recentStudyReposSummary.appendChild(this.card);
+        }
     }
 }
 
@@ -1030,6 +1297,15 @@ class createDialog {
             this.dialogBoxInputCon.appendChild(this.dialogBoxInput);
             this.dialogInfoBox.appendChild(this.dialogBoxInputCon);
         }
+        if (this.dialogType === "eventTypeNameInput") {
+            this.dialogBoxInputCon = document.createElement("div");
+            this.dialogBoxInputCon.classList.add("dialogBoxInputCon");
+            this.dialogBoxInput = document.createElement("input");
+            this.dialogBoxInput.id = "eventTypeNameInput";
+            this.dialogBoxInput.placeholder = "Enter event type name"
+            this.dialogBoxInputCon.appendChild(this.dialogBoxInput);
+            this.dialogInfoBox.appendChild(this.dialogBoxInputCon);
+        }
         this.dialogInfoBox.appendChild(this.dialogBoxBtnsCon);
 
         dialogWrapper.appendChild(this.dialogInfoBox);
@@ -1082,9 +1358,6 @@ class createStudyGoalContent {
         this.studyGoalsCompletedElementsContainer.id = "studyGoalsCompletedContainer";
         this.studyGoalsUncompletedElementsContainer.id = "studyGoalsUncompletedContainer";
 
-        this.studyGoalsCompletedElementsContainer.classList.add("noSelectCon");
-        this.studyGoalsUncompletedElementsContainer.classList.add("noSelectCon");
-
         this.studyGoalsLimitedTitle.textContent = "LIMITED GOALS";
         this.studyGoalsUnlimitedTitle.textContent = "UNLIMITED GOALS";
         this.studyGoalsCompletedTitle.textContent = "COMPLETED GOALS";
@@ -1129,21 +1402,23 @@ class createGoalCard {
         this.goalCard = document.createElement("div");
         this.goalCard.classList.add("Goal-Card-Container");
 
+        this.goalCard.id = `goalCard${this.goalId}`;
+
         this.goalCardTypeCon = document.createElement("div");
         this.goalCard.classList.add("Goal-Card-Type-Container")
         this.goalCardType = document.createElement("p");
         if (this.goalType === "study_time") {
             this.goalCardType.textContent = "Study Time";
             this.goalCardLength = document.createElement("p");
-            this.goalCardLength.textContent = `Duration: ${this.workOutAppropriateDuration(Number(this.goalLength))}`;
+            this.goalCardLength.textContent = `duration: ${this.workOutAppropriateDuration(Number(this.goalLength))}`;
         } else if (this.goalType === "notes_to_review") {
             this.goalCardType.textContent = "Notes To Review";
             this.goalCardLength = document.createElement("p");
-            this.goalCardLength.textContent = `Number: ${this.goalLength} notes`;
+            this.goalCardLength.textContent = `notes: ${this.goalLength}`;
         } else if (this.goalType === "flashcards_to_review") {
             this.goalCardType.textContent = "Flashcards To Review";
             this.goalCardLength = document.createElement("p");
-            this.goalCardLength.textContent = `Number: ${this.goalLength} cards`;
+            this.goalCardLength.textContent = `flashcards: ${this.goalLength}`;
         }
         this.goalCardTypeCon.appendChild(this.goalCardType)
 
@@ -1175,26 +1450,6 @@ class createGoalCard {
         this.goalCard.appendChild(this.goalCardMoreInfoCon)
 
         this.goalContainer.appendChild(this.goalCard);
-
-        this.goalCard.addEventListener("click", () => {
-            if (goalSelectionMode && !(this.goalCard.parentElement.classList.contains("noSelectCon"))) {
-                this.selected = !this.selected;
-                if (this.selected) {
-                    goalsSelected.push(this.goalId);
-                    this.goalCard.classList.remove("Selected-Goal-Card-Style")
-                } else {
-                    const index = goalsSelected.indexOf(this.goalId)
-                    goalsSelected.splice(index, 1);
-                    this.goalCard.classList.add("Selected-Goal-Card-Style")
-                }
-            }
-            if (goalsSelected.length > 0) {
-                confirmStreakConditionBtn.classList.remove("Hide");
-            } else {
-                confirmStreakConditionBtn.classList.add("Hide");
-            }
-            console.log(goalsSelected);
-        })
     }
 
     normaliseTime(dateAndTime) {
@@ -1209,7 +1464,6 @@ class createGoalCard {
     }
 
     workOutAppropriateDuration(durationInMins) {
-        console.log(durationInMins);
         if (durationInMins % 60 === durationInMins) {
             return durationInMins + "m";
         } else {
@@ -1257,7 +1511,6 @@ class createGoalsReminderCards {
 
         this.endTimeCon = document.createElement("div");
         this.endTime = document.createElement("p");
-        this.endTime.textContent = `ends on ${date} at ${time}`;
         this.endTimeCon.appendChild(this.endTime);
 
         this.lengthCon = document.createElement("div");
@@ -1276,7 +1529,6 @@ class createGoalsReminderCards {
         this.completed.textContent = `you have until ${date} at ${time}`;
         this.completedCon.appendChild(this.completed);
 
-        this.moreInfoCon.appendChild(this.endTimeCon);
         this.moreInfoCon.appendChild(this.lengthCon);
         this.moreInfoCon.appendChild(this.completedCon);
 
@@ -1287,7 +1539,6 @@ class createGoalsReminderCards {
     }
 
     workOutAppropriateDuration(durationInMins) {
-        console.log(durationInMins);
         if (durationInMins % 60 === durationInMins) {
             return durationInMins + "m";
         } else {
@@ -1296,6 +1547,155 @@ class createGoalsReminderCards {
             return `${hours}h and ${minutes}m`
         }
     }
+}
+
+class createEventTypePill {
+    constructor(typeId, typeName, container) {
+        this.typeId = typeId,
+        this.typeName = typeName
+        this.selected = false;
+        this.container = container
+
+        this.typeBtn = document.createElement("button");
+        this.typeBtn.textContent = this.typeName
+        this.typeBtn.classList.add("Type-Btn-Class");
+
+        this.container.appendChild(this.typeBtn)
+
+        this.typeBtn.addEventListener("click", () => {
+            if (isEventTypesEditMode) {
+                this.selected = !this.selected;
+                if (this.selected) {
+                    this.typeBtn.classList.remove("Selected-Event-Type-Btns")
+                    eventTypesSelected.push(this.typeId);
+                } else {
+                    const index = eventTypesSelected.indexOf(this.typeId);
+                    eventTypesSelected.splice(index, 1);
+                    this.typeBtn.classList.add("Selected-Event-Type-Btns")
+                }
+
+                if (eventTypesSelected.length > 0) {
+                    renameEventTypeBtn.classList.remove("Hide");
+                    deleteEventTypeBtn.classList.remove("Hide");
+                    typesContainer.appendChild(renameEventTypeBtn)
+                    typesContainer.appendChild(deleteEventTypeBtn)
+                } else {
+                    renameEventTypeBtn.classList.add("Hide");
+                    deleteEventTypeBtn.classList.add("Hide");
+                }
+                if (eventTypesSelected.length > 1) {
+                    renameEventTypeBtn.classList.add("Hide")
+                }
+            } else {
+                eventTypeSelected = this.typeName
+                this.removeSelectedStyle();
+                this.typeBtn.classList.add("goalSelectedStyle")
+            }
+        })
+    }
+
+    removeSelectedStyle() {
+        document.querySelectorAll(".Type-Btn-Class").forEach(btn => {
+            btn.classList.remove("goalSelectedStyle")
+        })
+    }
+}
+
+class createRepoPill {
+    constructor(repoId, repoName, container) {
+        this.repoId = repoId;
+        this.repoName = repoName
+        this.container = container
+
+        this.repoBtn = document.createElement("button");
+        this.repoBtn.textContent = this.repoName
+        this.repoBtn.classList.add("Repo-Btn-Class")
+
+        container.appendChild(this.repoBtn);
+
+        this.repoBtn.addEventListener("click", () => {
+            eventRepoSelected = this.repoName
+            this.removeSelectedStyle();
+            this.repoBtn.classList.add("goalSelectedStyle")
+        })
+    }
+
+    removeSelectedStyle() {
+        document.querySelectorAll(".Repo-Btn-Class").forEach(btn => {
+            btn.classList.remove("goalSelectedStyle")
+        })
+    }
+}
+
+class createEventCard {
+    constructor(eventId, eventTitle ,eventStart, eventEnd, extendedProps) {
+        this.eventId = eventId;
+        this.eventTitle = eventTitle
+        this.eventStart = eventStart;
+        this.eventEnd = eventEnd;
+        this.extendedProps = extendedProps;
+
+        console.log(this.extendedProps)
+
+        const [startDate, startTime] = formatDateTimeString(this.eventStart)
+        const [endDate, endTime] = formatDateTimeString(this.eventEnd)
+
+        this.eventCard = document.createElement("div");
+        this.eventCard.classList.add("upcomingEventCard")
+        this.eventCardTitleCon = document.createElement("div");
+        this.eventCardTitle = document.createElement("p");
+        this.eventCardTitle.classList.add("makeBold")
+        this.eventCardTitle.textContent = this.eventTitle.toUpperCase();
+        this.eventCardTitleCon.appendChild(this.eventCardTitle);
+        this.eventCard.appendChild(this.eventCardTitleCon)
+
+        this.eventTimeCon = document.createElement("div");
+        this.eventTime = document.createElement("p");
+        if (startDate === endDate) {
+            this.eventTime.textContent = `${startDate}, ${startTime} - ${endTime}`;
+        } else {
+            this.eventTime.textContent = `${startDate}, ${startTime} - ${endDate}, ${endTime}`;
+        }
+        console.log(this.eventStart)
+        this.eventTimeCon.appendChild(this.eventTime)
+        this.eventCard.appendChild(this.eventTimeCon)
+
+        this.tagsContainer = document.createElement("div");
+        this.tagsContainer.classList.add("eventTagsContainer")
+        for (const [key, value] of Object.entries(this.extendedProps)) {
+            this.tag = document.createElement("button");
+            this.tag.textContent = value.toLowerCase()
+            this.tagsContainer.appendChild(this.tag)
+        }
+
+        this.eventCard.appendChild(this.tagsContainer)
+
+        upcomingEventsSummary.appendChild(this.eventCard);
+    }
+}
+
+function formatDateTimeString(string) {
+    const formattedDate = new Date(string).toLocaleDateString("en-GB", {
+        day: "numeric",
+        month: "short",
+        year: "numeric"
+    });
+    const formattedTime = new Date(string).toLocaleTimeString("en-GB", {
+        hour: "2-digit",
+        minute: "2-digit"
+    });
+
+    return [formattedDate, formattedTime]
+}
+
+function toDateAndTimeStrings(isoString) {
+    const date = new Date(isoString);
+    const pad = (n) => String(n).padStart(2, '0');
+
+    const dateStr = `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+    const timeStr = `${pad(date.getHours())}:${pad(date.getMinutes())}`;
+
+    return [ dateStr, timeStr ];
 }
 
 goToRegisterBtn.addEventListener("click", async () => {
@@ -1310,7 +1710,10 @@ goToLoginBtn.addEventListener("click", async () => {
 
 logoutBtn.addEventListener("click", async () => {
     await logout();
-    location.reload();
+})
+
+menuLogourBtn.addEventListener("click", async () => {
+    await logout();
 })
 
 openSettingsBtn.addEventListener("click", async () => {
@@ -1333,8 +1736,14 @@ openDocumentsBtn.addEventListener("click", async () => {
     await showCurrentPage();
 })
 
+openScheduleBtn.addEventListener("click", async () => {
+    setCurrentPage("schedulePage");
+    await showCurrentPage();
+})
+
 studyRepoBackBtn.addEventListener("click", async () => {
-    await endRepoSession(notesViewed.length, flashcardsViewed.length);
+
+    await endRepoSession();
     setCurrentPage("studyReposPage");
     await showCurrentPage();
 })
@@ -1343,13 +1752,12 @@ settingBackBtn.addEventListener("click", async () => {
     setCurrentPage("homePage");
     settingElementsHide()
     await showCurrentPage();
-    location.reload();
+    await showCurrentUser();
 })
 
 studyReposBackBtn.addEventListener("click", async () => {
     setCurrentPage("homePage");
     await showCurrentPage();
-    location.reload();
 })
 
 createStudyRepoBackBtn.addEventListener("click", async () => {
@@ -1358,16 +1766,52 @@ createStudyRepoBackBtn.addEventListener("click", async () => {
 })
 
 studyRepoNoteBackBtn.addEventListener("click", async () => {
-    clearhistory();
     localStorage.removeItem("noteId");
     localStorage.removeItem("noteName");
     localStorage.removeItem("noteContent");
     setCurrentPage("studyRepoPage");
-    await showCurrentPage();
+    let currentFolder = parseInt(localStorage.getItem("currentFolder")) || null
+    if (currentFolder === null) {
+        setCurrentPage("studyRepoPage");
+        await showCurrentPage();
+    } else {
+        setCurrentPage("folderPage");
+        await showCurrentPage();
+    }
 })
 
 fileFullViewerBackBtn.addEventListener("click", () => {
     fileFullViewerWrapper.classList.add("Hide");
+    localStorage.removeItem("currentFullSizeDoc")
+})
+
+addEventBackBtn.addEventListener("click", async () => {
+    resetCreateEventsPage()
+    setCurrentPage("schedulePage");
+    await showCurrentPage();
+})
+
+addEventBtn.addEventListener("click", async () => {
+    setCurrentPage("addEventPage");
+    await showCurrentPage();
+})
+
+deleteNoteBtn.addEventListener("click", async () => {
+    dialogWrapper.classList.remove("Hide")
+    dialogWrapper.innerHTML = "";
+    document.body.style.overflow = "hidden";
+    const dialogText = "Are you sure you want to delete this note?, If so it will be deleted permanently and you won't be able to get it back."
+    const btnsArr = [
+        {
+            btnId: "comfirmNoteDeleteBtn",
+            btnText: "Delete",
+        },
+        {
+            btnId: "confirmNoteCancelBtn",
+            btnText: "Cancel"
+        }
+    ]
+    new createDialog(dialogText, btnsArr)
 })
 
 studyRepoFolderBackBtn.addEventListener("click", async () => {
@@ -1399,47 +1843,62 @@ studyRepoDocumentsBackBtn.addEventListener("click", async () => {
     await showCurrentPage();
 })
 
+studyRepoScheduleBackBtn.addEventListener("click", async () => {
+    setCurrentPage("homePage");
+    await showCurrentPage();
+})
+
 createFlashcardBackBtn.addEventListener("click", async () => {
-    setCurrentPage("studyRepoPage");
+    const currentFolder = parseInt(localStorage.getItem("currentFolder")) || null;
+    if (currentFolder === null) {
+        setCurrentPage("studyRepoPage");
+    } else {
+        setCurrentPage("folderPage");
+    }
     await showCurrentPage();
 })
 
 goalsBackBtn.addEventListener("click", async () => {
     setCurrentPage("homePage");
     await showCurrentPage();
-})
+});
 
 createGoalBackBtn.addEventListener("click", async () => {
     setCurrentPage("goalsPage");
     await showCurrentPage();
-})
+});
 
 openStudyGoals.addEventListener("click", async () => {
     setCurrentPage("goalsPage");
     await showCurrentPage();
-})
+});
 
 addGoalBtn.addEventListener("click", async () => {
     setCurrentPage("createGoalPage");
     await showCurrentPage();
-})
+});
 
 addFlashcardBtn.addEventListener("click", async () => {
     setCurrentPage("addFlashcardPage");
     await showCurrentPage();
-})
+});
+
+folderAddFlashcardBtn.addEventListener("click", async () => {
+    setCurrentPage("addFlashcardPage");
+    await showCurrentPage();
+});
 
 cancelDocumentBtn.addEventListener("click", () => {
     clearPreviews();
-})
+});
 
 saveDocumentBtn.addEventListener("click", async () => {
     await uploadDocuments();
-})
+});
 
 titlebtn.addEventListener("click", () => {
     location.reload();
-})
+});
 
 editStudyRepoCancelBtn.addEventListener("click", () => {
     studyRepoEditMode = false;
@@ -1454,7 +1913,7 @@ editStudyRepoCancelBtn.addEventListener("click", () => {
     })
     editStudyRepoBtn.classList.remove("Hide");
     studyRepoEditBtns.classList.add("Hide");
-})
+});
 
 editStudyRepoBtn.addEventListener("click", () => {
     studyRepoEditMode = true;
@@ -1469,7 +1928,37 @@ editStudyRepoBtn.addEventListener("click", () => {
     })
     editStudyRepoBtn.classList.add("Hide");
     studyRepoEditBtns.classList.remove("Hide");
-})
+});
+
+editFolderCancelBtn.addEventListener("click", () => {
+    folderEditMode = false;
+    document.querySelectorAll(".studyRepoElementremoveBtn").forEach(btn => {
+        btn.classList.add("Hide");
+    })
+    document.querySelectorAll(".Folder-Card-Action-Con").forEach(btn => {
+        btn.classList.remove("Hide");
+    })
+    document.querySelectorAll(".Folder-Card").forEach(card => {
+        card.style.pointerEvents = "auto";
+    })
+    editFolderBtn.classList.remove("Hide");
+    folderEditBtns.classList.add("Hide");
+});
+
+editFolderBtn.addEventListener("click", () => {
+    folderEditMode = true;
+    document.querySelectorAll(".studyRepoElementremoveBtn").forEach(btn => {
+        btn.classList.remove("Hide");
+    })
+    document.querySelectorAll(".Folder-Card-Action-Con").forEach(btn => {
+        btn.classList.add("Hide");
+    })
+    document.querySelectorAll(".Folder-Card").forEach(card => {
+        card.style.pointerEvents = "none";
+    })
+    editFolderBtn.classList.add("Hide");
+    folderEditBtns.classList.remove("Hide");
+});
 
 editReposBtn.addEventListener("click", async () => {
     await getStudyRepos()
@@ -1484,11 +1973,11 @@ editReposBtn.addEventListener("click", async () => {
     openCreateStudyRepoBtn.disabled = true;
     cancelReposEditBtn.classList.remove("Hide");
     selectReposBtn.classList.remove("Hide");
-})
+});
 
 cancelReposEditBtn.addEventListener("click", () => {
     leaveEditMode();
-})
+});
 
 selectReposBtn.addEventListener("click", () => {
     document.querySelectorAll(".Study-Repo-Card").forEach(card => {
@@ -1498,13 +1987,12 @@ selectReposBtn.addEventListener("click", () => {
         btn.classList.add("Hide");
     })
     isMultiSelect = true;
-})
+});
 
 deleteReposBtn.addEventListener("click", async () => {
     dialogWrapper.classList.remove("Hide")
     dialogWrapper.innerHTML = "";
     document.body.style.overflow = "hidden";
-    repoToDelete = this.repoId;
     const dialogText = "Are you sure you want to delete these StudyRepos?, If so they will be deleted permanently and you won't be able to get them back."
     const btnsArr = [
         {
@@ -1519,69 +2007,147 @@ deleteReposBtn.addEventListener("click", async () => {
     new createDialog(dialogText, btnsArr)
 })
 
-setStreakConditionBtn.addEventListener("click", async () => {
+deleteStudyRepoBtn.addEventListener("click", async () => {
     dialogWrapper.classList.remove("Hide")
     dialogWrapper.innerHTML = "";
     document.body.style.overflow = "hidden";
-    const dialogText = "You will now select goals which you will ccomplete to contribute to your current streak. Click start below to continue."
+    repoToDelete = this.repoId;
+    const dialogText = "Are you sure you want to delete this study repo?, If so it will be deleted permanently and you won't be able to get it back."
     const btnsArr = [
         {
-            btnId: "comfirmStartGoalSelectionBtn",
-            btnText: "Start",
+            btnId: "comfirmDeleteBtn",
+            btnText: "Delete",
         },
         {
-            btnId: "confirmCancelGoalSelectionBtn",
+            btnId: "confirmCancelBtn",
             btnText: "Cancel"
         }
     ]
     new createDialog(dialogText, btnsArr)
 })
 
-cancelStreakConditionBtn.addEventListener("click", () => {
-    goalsSelected = [];
-    cancelStreakConditionBtn.classList.add("Hide");
-    setStreakConditionBtn.classList.remove("Hide");
-    removeSelectionStyle();
+viewerDocumentDeleteBtn.addEventListener("click", async () => {
+    dialogWrapper.classList.remove("Hide")
+    dialogWrapper.innerHTML = "";
+    document.body.style.overflow = "hidden";
+    const dialogText = "Are you sure you want to delete this document?, If so it will be deleted permanently and you won't be able to get it back."
+    const btnsArr = [
+        {
+            btnId: "confirmDeleteViewerBtn",
+            btnText: "Delete",
+        },
+        {
+            btnId: "confirmCancelViewerBtn",
+            btnText: "Cancel"
+        }
+    ]
+    new createDialog(dialogText, btnsArr)
 })
 
-confirmStreakConditionBtn.addEventListener("click", async () => {
-    const resultArr = [];
-    for (const goalId of goalsSelected) {
-        const result = await updateGoalStreakStatus(goalId, true);
-        resultArr.push(result)
+addEventTypeBtn.addEventListener("click", () => {
+    dialogWrapper.classList.remove("Hide")
+    dialogWrapper.innerHTML = "";
+    document.body.style.overflow = "hidden";
+    const dialogText = "Enter a type name"
+    const btnsArr = [
+        {
+            btnId: "comfirmEventTypeNameInputBtn",
+            btnText: "Done",
+        },
+        {
+            btnId: "confirmCancelEventTypeNameInputBtn",
+            btnText: "Cancel"
+        }
+    ]
+    new createDialog(dialogText, btnsArr, "eventTypeNameInput")
+})
+
+editEventTypeBtn.addEventListener("click", () => {
+    isEventTypesEditMode = true;
+    addEventTypeBtn.classList.add("Hide");
+    editEventTypeBtn.classList.add("Hide");
+    cancelEditEventTypeBtn.classList.remove("Hide");
+    typesContainer.appendChild(cancelEditEventTypeBtn)
+
+    document.querySelectorAll(".Type-Btn-Class").forEach(btn => {
+        btn.classList.add("Selected-Event-Type-Btns")
+    })
+})
+
+cancelEditEventTypeBtn.addEventListener("click", () => {
+    isEventTypesEditMode = false;
+    eventTypesSelected = [];
+    cancelEditEventTypeBtn.classList.add("Hide");
+    deleteEventTypeBtn.classList.add("Hide");
+    renameEventTypeBtn.classList.add("Hide");
+    addEventTypeBtn.classList.remove("Hide");
+    editEventTypeBtn.classList.remove("Hide");
+    typesContainer.appendChild(addEventTypeBtn)
+    typesContainer.appendChild(editEventTypeBtn)
+
+    document.querySelectorAll(".Type-Btn-Class").forEach(btn => {
+        btn.classList.remove("Selected-Event-Type-Btns")
+    })
+})
+
+renameEventTypeBtn.addEventListener("click", () => {
+    dialogWrapper.classList.remove("Hide")
+    dialogWrapper.innerHTML = "";
+    document.body.style.overflow = "hidden";
+    const dialogText = "Enter a type name"
+    const btnsArr = [
+        {
+            btnId: "comfirmEventTypeRenameInputBtn",
+            btnText: "Done",
+        },
+        {
+            btnId: "confirmCancelEventTypeRenameInputBtn",
+            btnText: "Rename"
+        }
+    ]
+    new createDialog(dialogText, btnsArr, "eventTypeNameInput")
+})
+
+deleteEventTypeBtn.addEventListener("click", () => {
+    dialogWrapper.classList.remove("Hide")
+    dialogWrapper.innerHTML = "";
+    document.body.style.overflow = "hidden";
+    const dialogText = "Are you sure you want to delete this event type?"
+    const btnsArr = [
+        {
+            btnId: "confirmDeleteEventTypeBtn",
+            btnText: "Delete",
+        },
+        {
+            btnId: "cancelDeleteEventTypeBtn",
+            btnText: "Cancel"
+        }
+    ]
+    new createDialog(dialogText, btnsArr)
+})
+
+studyRepoStarBtn.addEventListener("click", async () => {
+    if (studyRepoStar.textContent === "star_outline") {
+        const data = await starStudyRepo(true)
+        if (data) {
+            studyRepoStar.textContent = "star"
+            starLabel.textContent = "STARRED"
+        }
+    } else if (studyRepoStar.textContent === "star") {
+        const data = await starStudyRepo(false)
+        if (data) {
+            studyRepoStar.textContent = "star_outline"
+            starLabel.textContent = "STAR"
+        }
     }
-    if (resultArr.every(value => value === true)) {
-        dialogWrapper.classList.remove("Hide")
-        dialogWrapper.innerHTML = "";
-        document.body.style.overflow = "hidden";
-        const dialogText = "Goals have been added to the streak, complete them daily to increase it."
-        const btnsArr = [
-            {
-                btnId: "streakMadeOkayBtn",
-                btnText: "Okay",
-            }
-        ]
-        new createDialog(dialogText, btnsArr)
-    } else {
-        dialogWrapper.classList.remove("Hide")
-        dialogWrapper.innerHTML = "";
-        document.body.style.overflow = "hidden";
-        const dialogText = "Adding goals to streak was unsuccessful, try again later."
-        const btnsArr = [
-            {
-                btnId: "streakNotMadeOkayBtn",
-                btnText: "Okay",
-            }
-        ]
-        new createDialog(dialogText, btnsArr)
-    }
+
 })
 
 loginButton.addEventListener("click", async () => {
     if (emailInput.value === "" || passwordInput.value === "") {
         showMessageBox(loginPageMessageBox, "Make sure all fields are complete");
     } else {
-        const res = await fetch('http://localhost:3000/auth/login', {
+        const res = await fetch('/api/auth/login', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             credentials: 'include',
@@ -1602,6 +2168,38 @@ loginButton.addEventListener("click", async () => {
         }
     }
 });
+
+startDateInputBtn.addEventListener("click", () => {
+    customEventTimeDatePicker("date", "startDatePickerInput", "startTimePickerInput");
+})
+
+startTimeInputBtn.addEventListener("click", () => {
+    customEventTimeDatePicker("time", "startTimePickerInput");
+})
+
+endDateInputBtn.addEventListener("click", () => {
+    customEventTimeDatePicker("date", "endDatePickerInput", "endTimePickerInput");
+})
+
+endTimeInputBtn.addEventListener("click", () => {
+    customEventTimeDatePicker("time", "endTimePickerInput");
+})
+
+startDateInputBtnModal.addEventListener("click", () => {
+    customEventTimeDatePicker("date", "startDatePickerInputModal", "startTimePickerInputModal");
+})
+
+startTimeInputBtnModal.addEventListener("click", () => {
+    customEventTimeDatePicker("time", "startTimePickerInputModal");
+})
+
+endDateInputBtnModal.addEventListener("click", () => {
+    customEventTimeDatePicker("date", "endDatePickerInputModal", "endTimePickerInputModal");
+})
+
+endTimeInputBtnModal.addEventListener("click", () => {
+    customEventTimeDatePicker("time", "endTimePickerInputModal");
+})
 
 //START OF DOCUMENT INPUT SECTION
 
@@ -1682,33 +2280,13 @@ function clearPreviews() {
     container.classList.add("Hide");
 }
 
-async function updateGoalStreakStatus(goalId, status) {
-    const payload = {
-        inStreak: status
-    }
-    const res = await fetch(`http://localhost:3000/users/${goalId}/streak`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
-        body: JSON.stringify(payload)
-    });
-
-    if (res.ok) {
-        return true;
-    } else {
-        return false
-    }
-}
-
 async function uploadDocuments() {
     const currentRepo = parseInt(localStorage.getItem("currentRepo"));
-    const userId = await getCurrentUserId();
     const formData = new FormData();
     selectedFiles.forEach(({ file }) => formData.append('files', file))
     formData.append('repoId', currentRepo)
-    formData.append('userId', userId)
 
-    const res = await fetch('http://localhost:3000/files/upload', {
+    const res = await fetch('/api/files/upload', {
         method: 'POST',
         credentials: 'include',
         body: formData
@@ -1728,7 +2306,7 @@ async function uploadDocuments() {
 
 async function getDocuments() {
     const currentRepo = parseInt(localStorage.getItem("currentRepo"));
-    const res = await fetch(`http://localhost:3000/files/${currentRepo}`, {
+    const res = await fetch(`/api/files/${currentRepo}`, {
         credentials: 'include'
     })
 
@@ -1745,7 +2323,7 @@ async function getDocuments() {
             studyRepoDocumentsContainer.appendChild(placeholderMessageCon);
         } else {
             for (const obj of data) {
-                new createDocumentCards(obj.id, obj.filename, obj.url, obj.file_type, obj.file_size, studyRepoDocumentsContainer)
+                new createDocumentCards(obj.id, obj.filename, obj.url, obj.file_type, obj.file_size, studyRepoDocumentsContainer, obj.is_favourite)
             }
         }
     }
@@ -1788,7 +2366,7 @@ registerButton.addEventListener("click", async () => {
             password: newPassword.value
         }
         
-        const res = await fetch('http://localhost:3000/auth/register', {
+        const res = await fetch('/api/auth/register', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             credentials: 'include',
@@ -1799,7 +2377,6 @@ registerButton.addEventListener("click", async () => {
         if (res.ok) {
             showMessageBox(registerPageMessageBox, "Account created! Going Home.")
             setCurrentPage("homePage");
-            await addStats(await getCurrentUserId());
             await showCurrentPage();
             await showCurrentUser();
         } else {
@@ -1861,6 +2438,30 @@ document.addEventListener("click", async (event) => {
         dialogWrapper.classList.add("Hide")
         document.body.style.overflowY = "scroll";
         leaveEditMode();
+        const currentFolder = parseInt(localStorage.getItem("currentFolder")) || null
+        const previousFolder = parseInt(localStorage.getItem("previousFolder")) || null
+        if (isAfterNoteDeletion) {
+            if (currentFolder === null) {
+                setCurrentPage("studyRepoPage");
+            } else {
+                setCurrentPage("folderPage");
+            }
+            await showCurrentPage();
+            isAfterNoteDeletion = false
+        }
+        if (isAfterFolderDeletion) {
+            if (currentFolder === null) {
+                setCurrentPage("studyRepoPage");
+            } else {
+                setCurrentPage("folderPage");
+            }
+            if (previousFolder !== null) {
+                localStorage.setItem("currentFolder", previousFolder);
+            }
+            await showCurrentPage();
+            await getRepoFolder();
+            isAfterFolderDeletion = false
+        }
         location.reload();
     } else if (event.target.id === "comfirmDeleteBtn") {
         dialogWrapper.classList.add("Hide")
@@ -1970,61 +2571,165 @@ document.addEventListener("click", async (event) => {
         dialogWrapper.classList.add("Hide")
         document.body.style.overflowY = "scroll";
     } else if (event.target.id === "comfirmNoteDeleteBtn") {
+        if (noteToDelete === "") {
+            noteToDelete = parseInt(localStorage.getItem("noteId"));
+        }
         await deleteRepoNote(noteToDelete);
     } else if (event.target.id === "confirmDocumentCancelBtn") {
         dialogWrapper.classList.add("Hide")
         document.body.style.overflowY = "scroll";
     } else if (event.target.id === "comfirmDocumentDeleteBtn") {
         await deleteRepoDocument(documentToDelete);
-    } else if (event.target.id === "confirmCancelGoalSelectionBtn") {
+    } else if (event.target.id === "confirmCancelViewerBtn") {
         dialogWrapper.classList.add("Hide")
         document.body.style.overflowY = "scroll";
-    } else if (event.target.id === "comfirmStartGoalSelectionBtn") {
+    } else if (event.target.id === "confirmDeleteViewerBtn") {
+        let documentId = parseInt(localStorage.getItem("currentFullSizeDoc"))
+        await deleteRepoDocument(documentId);
+    } else if (event.target.id === "confirmFlashcardDeleteBtn") {
+        await deleteRepoFlashcard(flashcardToDelete)
+    } else if (event.target.id === "confirmFlashcardCancelBtn" || event.target.id === "confirmCancelEventTypeNameInputBtn" || event.target.id === "confirmCancelEventTypeRenameInputBtn" || event.target.id === "cancelDeleteEventTypeBtn") {
         dialogWrapper.classList.add("Hide")
         document.body.style.overflowY = "scroll";
-        setStreakConditionBtn.classList.add("Hide");
-        cancelStreakConditionBtn.classList.remove("Hide");
-        addSelectionStyle();
-    } else if (event.target.id === "streakMadeOkayBtn") {
+    } else if (event.target.id === "comfirmEventTypeNameInputBtn") {
         dialogWrapper.classList.add("Hide")
         document.body.style.overflowY = "scroll";
-        leaveStreakSet();
-        location.reload();
-    } else if (event.target.id === "streakNotMadeOkayBtn") {
+        const type = await createEventType(eventTypeNameInput.value)
+        new createEventTypePill(type.id, type.type, typesContainer)
+        typesContainer.appendChild(addEventTypeBtn)
+        typesContainer.appendChild(editEventTypeBtn);
+        eventTypeNameInput.value = "";
+        editEventTypeBtn.classList.remove("Hide");
+    } else if (event.target.id === "comfirmEventTypeRenameInputBtn") {
         dialogWrapper.classList.add("Hide")
         document.body.style.overflowY = "scroll";
-        leaveStreakSet();
-        location.reload();
+        await renameEventType(eventTypesSelected[0], eventTypeNameInput.value)
+        dialogWrapper.classList.remove("Hide")
+        dialogWrapper.innerHTML = "";
+        document.body.style.overflow = "hidden";
+        const dialogText = "Type has been renamed"
+        const btnArr = [
+            {
+                btnId: "dialogOkayBtn",
+                btnText: "Okay"
+            }
+        ]
+        new createDialog(dialogText, btnArr);
+    } else if (event.target.id === "confirmDeleteEventTypeBtn") {
+        dialogWrapper.classList.add("Hide")
+        document.body.style.overflowY = "scroll"
+        for (const type of eventTypesSelected) {
+            await deleteEventType(type);
+        }
+        dialogWrapper.classList.remove("Hide")
+        dialogWrapper.innerHTML = "";
+        document.body.style.overflow = "hidden";
+        const dialogText = "Type(s) have been deleted"
+        const btnArr = [
+            {
+                btnId: "dialogOkayBtn",
+                btnText: "Okay"
+            }
+        ]
+        new createDialog(dialogText, btnArr);
     }
 })
 
-function leaveStreakSet() {
-    goalsSelected = [];
-    addGoalBtn.disabled = false;
-    editGoalsBtn.disabled = false;
-    document.querySelectorAll(".Goal-Card-Container").forEach(card => {
-        card.classList.remove("Selected-Goal-Card-Style");
+async function getLastReset() {
+    const res = await fetch(`/api/users/lastReset`, {
+        credentials: 'include'
     })
+
+    const data = await res.json();
+
+    if (res.ok) {
+        return data.last_reset
+    } else {
+        return data.error
+    }
 }
 
-function addSelectionStyle() {
-    goalSelectionMode = true;
-    addGoalBtn.disabled = true;
-    editGoalsBtn.disabled = true;
-    document.querySelectorAll(".Goal-Card-Container").forEach(card => {
-        if (!(card.parentElement.classList.contains("noSelectCon"))) {
-            card.classList.add("Selected-Goal-Card-Style");
-        }
+async function updateLastReset() {
+    const res = await fetch(`/api/users/updateLastReset`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
     })
+
+    const data = await res.json();
+
+    if (!res.ok) {
+        return data.error
+    }
 }
 
-function removeSelectionStyle() {
-    goalSelectionMode = false;
-    addGoalBtn.disabled = false;
-    editGoalsBtn.disabled = false;
-    document.querySelectorAll(".Goal-Card-Container").forEach(card => {
-        card.classList.remove("Selected-Goal-Card-Style");
+async function resetNotesViewed() {
+    const res = await fetch(`/api/repos/resetNotesView`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
     })
+
+    const data = await res.json();
+
+    if (!res.ok) {
+        return data.error
+    }
+}
+
+async function resetFlashcardsViewed() {
+
+    const res = await fetch(`/api/repos/resetFlashcardsView`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+    })
+
+    const data = await res.json();
+
+    if (!res.ok) {
+        return data.error
+    }
+}
+
+async function checkIfDayPassed() {
+    const lastReset = await getLastReset()
+    const today = new Date().toISOString().split("T")[0];
+    const lastResetDate = lastReset.split("T")[0];
+
+    if (lastResetDate !== today) {
+        await updateLastReset();
+        await resetNotesViewed();
+        await resetFlashcardsViewed();
+    }
+}
+
+export async function getAllUserFlashcards() {
+    const res = await fetch(`/api/repos/allFlashcards`, {
+        credentials: 'include'
+    })
+
+    const data = await res.json();
+
+    if (res.ok) {
+        return data
+    } else {
+        console.log(data.error)
+    }
+}
+
+async function getAllUserGoals() {
+    const res = await fetch(`/api/users/goals`, {
+        credentials: 'include'
+    })
+
+    const data = await res.json();
+
+    if (res.ok) {
+        return data
+    } else {
+        return data.error
+    }
 }
 
 studyRepoCardsContainer.addEventListener("click", (event) => {
@@ -2047,8 +2752,7 @@ changeUsernameUpdateBtn.addEventListener("click", async () => {
             username: showChangeUsernameInput.value,
             email: getEmail
         }
-        const id = await getCurrentUserId();
-        const res = await fetch(`http://localhost:3000/users/${id}`, {
+        const res = await fetch(`/api/users/update`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             credentials: 'include',
@@ -2146,29 +2850,29 @@ addDocumentBtn.addEventListener("click", async () => {
 
 dailyGoalBtn.addEventListener("click", () => {
     timeframeOption = "daily";
+    showSelectedTimeframeStyle();
 })
 
 weeklyGoalBtn.addEventListener("click", () => {
     timeframeOption = "weekly";
+    showSelectedTimeframeStyle()
 })
 
 monthlyGoalBtn.addEventListener("click", () => {
     timeframeOption = "monthly";
+    showSelectedTimeframeStyle()
 })
 
 yearlyGoalBtn.addEventListener("click", () => {
     timeframeOption = "yearly";
+    showSelectedTimeframeStyle()
 })
 
 customGoalBtn.addEventListener("click", () => {
     timeframeOption = "custom"
-    showCalendar = !showCalendar;
-    if (showCalendar) {
-        datePickerContainer.classList.remove("Hide");
-        customGoalDatePicker();
-    } else {
-        datePickerContainer.classList.add("Hide");
-    }
+    showSelectedTimeframeStyle()
+    datePickerContainer.classList.remove("Hide");
+    customGoalDatePicker();
 })
 
 studyTimeGoal.addEventListener("click", () => {
@@ -2186,28 +2890,98 @@ flashcardsToReviewGoal.addEventListener("click", () => {
     showSelectedGoalTypeStyle();
 })
 
-async function getAllUserDocuments() {
-    const userId = await getCurrentUserId();
-    const res = await fetch(`http://localhost:3000/files/${userId}/files`, {
+repeatGoalYesBtn.addEventListener("click", () => {
+    isGoalRepeat = true;
+    showSelectedIsRepeatStyle();
+})
+
+repeatGoalNoBtn.addEventListener("click", () => {
+    isGoalRepeat = false;
+    showSelectedIsRepeatStyle();
+})
+
+favouriteBtn.addEventListener("click", async () => {
+    let documentId = parseInt(localStorage.getItem("currentFullSizeDoc"));
+    if (favouriteIcon.innerText === "favorite_border") {
+        await updateFavouriteDocument(documentId, true)
+    } else if (favouriteIcon.innerText === "favorite") {
+        await updateFavouriteDocument(documentId, false)
+    }
+})
+
+function showSelectedTimeframeStyle() {
+    console.log(timeframeOption)
+    const timeframeBtns = [dailyGoalBtn, weeklyGoalBtn, monthlyGoalBtn, yearlyGoalBtn, customGoalBtn];
+
+    timeframeBtns.forEach(btn => {
+        btn.classList.remove("goalSelectedStyle")
+    })
+    datePickerContainer.classList.add("Hide");
+
+    if (timeframeOption === "daily") {
+        dailyGoalBtn.classList.add("goalSelectedStyle")
+    } else if (timeframeOption === "weekly") {
+        weeklyGoalBtn.classList.add("goalSelectedStyle")
+    } else if (timeframeOption === "monthly") {
+        monthlyGoalBtn.classList.add("goalSelectedStyle")
+    } else if (timeframeOption === "yearly") {
+        yearlyGoalBtn.classList.add("goalSelectedStyle")
+    } else if (timeframeOption === "custom") {
+        customGoalBtn.classList.add("goalSelectedStyle")
+    }
+}
+
+async function updateFavouriteDocument(documentId, isFavourite) {
+    const payload = {
+        fileId: documentId,
+        isFavourite: isFavourite
+    }
+    const res = await fetch(`/api/files/favourite`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json'},
+        credentials: 'include',
+        body: JSON.stringify(payload)
+    })
+
+    const data = await res.json();
+
+    if (res.ok) {
+        if (isFavourite) {
+            favouriteIcon.innerText = "favorite";
+        } else {
+            favouriteIcon.innerText = "favorite_border";
+        }
+    } else {
+        favouriteIcon.innerText = "favorite_border";
+        console.log(data.error);
+    }
+} 
+
+export async function getAllUserDocuments() {
+    const res = await fetch(`/api/files/files`, {
         credentials: 'include'
     })
 
     const data = await res.json();
 
     if (res.ok) {
-        if (data.length === 0) {
-            placeholderMessageConDocs.classList.remove("Hide");
-            placeholderMessageConDocs.classList.add("placeholderMessageRepoCon");
-            placeholderMessageDocs.textContent = "No documents yet"
-        } else {
-            documentContentContainer.innerHTML = "";
-            for (const obj of data) {
-                new createDocumentCards(obj.id, obj.filename, obj.url, obj.file_type, obj.file_size, documentContentContainer)
-            }
-        }
+        return data
     } else {
+        return data.error
+    }
+}
+
+async function showAllUserDocuments() {
+    const data = await getAllUserDocuments();
+    if (data.length === 0) {
         placeholderMessageConDocs.classList.remove("Hide");
-        placeholderMessageDocs.textContent = data.error || "Something went wrong"
+        placeholderMessageConDocs.classList.add("placeholderMessageRepoCon");
+        placeholderMessageDocs.textContent = "No documents yet"
+    } else {
+        documentContentContainer.innerHTML = "";
+        for (const obj of data) {
+            new createDocumentCards(obj.id, obj.filename, obj.url, obj.file_type, obj.file_size, documentContentContainer, obj.is_favourite)
+        }
     }
 }
 
@@ -2217,7 +2991,7 @@ async function createStudyRepo(name, description) {
         repodescription: description.value
     }
 
-    const res = await fetch('http://localhost:3000/repos/', {
+    const res = await fetch('/api/repos/', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
@@ -2237,7 +3011,7 @@ async function createStudyRepo(name, description) {
 }
 
 async function getStudyRepos() {
-    const res = await fetch('http://localhost:3000/repos/', {
+    const res = await fetch('/api/repos/', {
         credentials: 'include'
     })
 
@@ -2260,20 +3034,6 @@ async function getStudyRepos() {
     }
 }
 
-async function addStats(id) {
-    const res = await fetch(`http://localhost:3000/users/${id}/stats`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include'
-    })
-
-    const data = await res.json();
-
-    if (!res.ok) {
-        console.log(data.error)
-    }
-}
-
 async function populateSettingsInfo() {
     const currentUser = await getCurrentuser();
 
@@ -2281,91 +3041,111 @@ async function populateSettingsInfo() {
 }
 
 async function getStudyGoals() {
-    const userId = await getCurrentUserId();
-    const res = await fetch(`http://localhost:3000/users/${userId}/goals`, {
-        credentials: 'include'
-    })
 
-    const data = await res.json();
+    const data = await getAllUserGoals()
 
-    if (res.ok) {
-        new createStudyGoalContent(data.user_id)
-        const studyGoalsLimitedContainer = document.getElementById("studyGoalsLimitedContainer")
-        const studyGoalsUnlimitedContainer = document.getElementById("studyGoalsUnlimitedContainer")
-        const studyGoalsCompletedContainer = document.getElementById("studyGoalsCompletedContainer")
-        const studyGoalsUncompletedContainer = document.getElementById("studyGoalsUncompletedContainer");
-
-        for (const goals of data) {
-            if (goals.goal_restart === false) {
-                new createGoalCard(goals.id, goals.goal_timeframe, goals.goal_type, goals.start_time, goals.end_time, goals.goal_length, studyGoalsLimitedContainer)
+    if (data.in_history) {
+        if (data.goal_restart) {
+            const startTime = data.end_time;
+            let endTime = addToDate(startTime, data.goal_timeframe);
+            if (new Date(endTime) < new Date()) {
+                return;
             }
-        }
-
-        for (const goals of data) {
-            if (goals.goal_restart === true) {
-                new createGoalCard(goals.id, goals.goal_timeframe, goals.goal_type, goals.start_time, goals.end_time, goals.goal_length, studyGoalsUnlimitedContainer)
-            }
-        }
-
-        for (const goals of data) {
-
-            if (goals.completed === true) {
-                new createGoalCard(goals.id, goals.goal_timeframe, goals.goal_type, goals.start_time, goals.end_time, goals.goal_length, studyGoalsCompletedContainer)
-            }
-        }
-
-        for (const goals of data) {
-            if (goals.completed === false) {
-                new createGoalCard(goals.id, goals.goal_timeframe, goals.goal_type, goals.start_time, goals.end_time, goals.goal_length, studyGoalsUncompletedContainer);
-            }
-        }
-
-        if (studyGoalsLimitedContainer.children.length <= 0) {
-            populateGoalsPlaceholderMessages(studyGoalsLimitedContainer, "No limited goals yet")
-        }
-
-        if (studyGoalsUnlimitedContainer.children.length <= 0) {
-            populateGoalsPlaceholderMessages(studyGoalsUnlimitedContainer, "No unlimited goals yet")
-        }
-
-        if (studyGoalsCompletedContainer.children.length <= 0) {
-            populateGoalsPlaceholderMessages(studyGoalsCompletedContainer, "No completed goals yet")
-        }
-
-        if (studyGoalsUncompletedContainer.children.length <= 0) {
-            populateGoalsPlaceholderMessages(studyGoalsUncompletedContainer, "No uncompleted goals yet")
+            await createStudyGoal(data.goal_timeframe, data.goal_type, endTime, data.goal_length, data.goal_restart, startTime)
         }
     }
+
+    const goalsData = await getAllUserGoals();
+
+    new createStudyGoalContent(data.user_id)
+    const studyGoalsLimitedContainer = document.getElementById("studyGoalsLimitedContainer");
+    const studyGoalsUnlimitedContainer = document.getElementById("studyGoalsUnlimitedContainer");
+    const studyGoalsCompletedContainer = document.getElementById("studyGoalsCompletedContainer");
+    const studyGoalsUncompletedContainer = document.getElementById("studyGoalsUncompletedContainer");
+
+    for (const goals of goalsData) {
+
+        if (goals.in_history === true) {
+            continue
+        }
+
+        if (goals.goal_restart === false && goals.completed === false) {
+            new createGoalCard(goals.id, goals.goal_timeframe, goals.goal_type, goals.start_time, goals.end_time, goals.goal_length, studyGoalsLimitedContainer)
+        }
+        if (goals.goal_restart === true && goals.completed === false) {
+            new createGoalCard(goals.id, goals.goal_timeframe, goals.goal_type, goals.start_time, goals.end_time, goals.goal_length, studyGoalsUnlimitedContainer)
+        }
+        if (goals.completed === true) {
+            new createGoalCard(goals.id, goals.goal_timeframe, goals.goal_type, goals.start_time, goals.end_time, goals.goal_length, studyGoalsCompletedContainer)
+        }
+        if (goals.completed === false) {
+            new createGoalCard(goals.id, goals.goal_timeframe, goals.goal_type, goals.start_time, goals.end_time, goals.goal_length, studyGoalsUncompletedContainer);
+        }
+    }
+
+    if (studyGoalsLimitedContainer.children.length <= 0) {
+        populateGoalsPlaceholderMessages(studyGoalsLimitedContainer, "No limited goals yet")
+    }
+
+    if (studyGoalsUnlimitedContainer.children.length <= 0) {
+        populateGoalsPlaceholderMessages(studyGoalsUnlimitedContainer, "No unlimited goals yet")
+    }
+
+    if (studyGoalsCompletedContainer.children.length <= 0) {
+        populateGoalsPlaceholderMessages(studyGoalsCompletedContainer, "No completed goals yet")
+    }
+
+    if (studyGoalsUncompletedContainer.children.length <= 0) {
+        populateGoalsPlaceholderMessages(studyGoalsUncompletedContainer, "No uncompleted goals yet")
+    }
+}
+
+function createSpecialContainer(parentContainer, containerTitle, containerId, containerClass) {
+    const container = document.createElement("div");
+    const titleCon = document.createElement("div");
+    const title = document.createElement("p");
+    const itemsContainer = document.createElement("div");
+    itemsContainer.classList.add("Items-Container")
+    title.textContent = containerTitle;
+    title.classList.add("Special-Container-Title");
+    itemsContainer.id = containerId;
+    container.classList.add(containerClass);
+    container.appendChild(titleCon);
+    titleCon.appendChild(title);
+    container.appendChild(itemsContainer)
+    parentContainer.appendChild(container);
 }
 
 async function getStudyGoalsSummary() {
-    const userId = await getCurrentUserId();
-    const res = await fetch(`http://localhost:3000/users/${userId}/goals`, {
-        credentials: 'include'
-    })
 
-    const data = await res.json();
+    const data = await getAllUserGoals()
 
-    if (res.ok) {
         recentGoalsSummary.innerHTML = "";
+        let recentGoalName = document.createElement("p");
+        recentGoalName.textContent = "No goals"
+        recentGoalsSummary.appendChild(recentGoalName)
+        recentGoalName.classList.add("Hide");
         if (data.length === 0) {
-            let recentGoalName = document.createElement("p");
-            recentGoalName.textContent = "No goals"
-            recentGoalsSummary.appendChild(recentGoalName)
+            recentGoalName.classList.remove("Hide");
         } else {
-            recentGoalsSummary.innerHTML = "";
+            recentGoalName.classList.add("Hide");
+            let validObjs = false
             for (const obj of data) {
-                if (obj.in_streak === true) {
+                if (obj.completed === false && obj.in_history === false) {
                     new createGoalsReminderCards(obj.id, obj.end_time, obj.completed, obj.goal_length, obj.goal_type)
+                    validObjs = true;
                 }
             }
+            if (validObjs === false) {
+                recentGoalName.classList.remove("Hide");
+            }
         }
-    }
 }
 
 cancelGoalBtn.addEventListener("click", () => {
-    timeframeOption = "";
-    goalTypeOption = "";
+    timeframeOption = "daily";
+    goalTypeOption = "study_time";
+    isGoalRepeat = false;
     endTime = "";
 })
 
@@ -2385,12 +3165,210 @@ saveGoalBtn.addEventListener("click", async () => {
         }
     }
 
-    if (timeframeOption === "" || goalTypeOption === "" || endTime === "") {
+    if (timeframeOption === "" || goalTypeOption === "" || endTime === "" || isGoalRepeat === "") {
         showMessageBox(createGoalPageMessageBox, "all selections must be completed");
     } else {
-        await createStudyGoal();
+        let goal_length = (hours * 60) + minutes;
+        if (goalTypeOption === "notes_to_review") {
+            goal_length = noteCount;
+        } else if (goalTypeOption === "flashcards_to_review") {
+            goal_length = cardCount;
+        }
+        await createStudyGoal(timeframeOption, goalTypeOption, endTime, goal_length, isGoalRepeat, startTime)
     }
 })
+
+saveEventBtn.addEventListener("click", async () => {
+    if (eventTitleInput.value === "" || hex === "" || startDatePickerInput.value === "" || startTimePickerInput.value === "" || endDatePickerInput.value === "" || endTimePickerInput.value === "") {
+        showMessageBox(addEventPageMessageBox, "make sure all fields are complete");
+    } else {
+        const startTime = toISOStringWithOffset(startDatePickerInput.value, startTimePickerInput.value);
+        const endTime = toISOStringWithOffset(endDatePickerInput.value, endTimePickerInput.value)
+        const extendedProps = {};
+        if (eventTypeSelected.length) {
+            extendedProps.type = eventTypeSelected;
+        }
+        if (eventRepoSelected.length) {
+            extendedProps.repo = eventRepoSelected;
+        }
+        await createEvent(eventTitleInput.value, startTime, endTime, hex, extendedProps)
+    }
+})
+
+cancelEventBtn.addEventListener("click", () => {
+    resetCreateEventsPage();
+})
+
+export function resetCreateEventsPage() {
+    eventTitleInput.value = "";
+    colorPicker.color.hexString = "#ff0000";
+    startDatePickerInput.value = "";
+    startTimePickerInput.value = "";
+    endDatePickerInput.value = "";
+    endTimePickerInput.value = "";
+    eventTypeSelected = "";
+    eventRepoSelected = "";
+}
+
+function toISOStringWithOffset(dateStr, timeStr) {
+    const combined = new Date(`${dateStr}T${timeStr}:00`);
+    const offsetMin = -combined.getTimezoneOffset();
+    const sign = offsetMin >= 0 ? '+' : '-';
+    const pad = (n) => String(Math.abs(n)).padStart(2, '0');
+    const offsetStr = `${sign}${pad(Math.floor(offsetMin / 60))}:${pad(offsetMin % 60)}`;
+
+    return `${dateStr}T${timeStr}:00${offsetStr}`; // "2026-09-05T14:30:00+01:00"
+}
+
+cancelEventBtnModal.addEventListener("click", () => {
+    eventEditModal.classList.add("Hide");
+    dialogWrapper.classList.add("Hide")
+    document.body.style.overflow = "auto";
+})
+
+saveEventBtnModal.addEventListener("click", async () => {
+    try {
+        const startTime = toISOStringWithOffset(startDatePickerInputModal.value, startTimePickerInputModal.value);
+        const endTime = toISOStringWithOffset(endDatePickerInputModal.value, endTimePickerInputModal.value)
+        const extendedProps = {};
+        if (eventTypeSelected.length) {
+            extendedProps.type = eventTypeSelected;
+        }
+        if (eventRepoSelected.length) {
+            extendedProps.repo = eventRepoSelected;
+        }
+        const updatedData = await updateEvent(selectedEvent, eventTitleInputModal.value, startTime, endTime, hexModal, extendedProps)
+
+        eventEditModal.classList.add("Hide");
+        dialogWrapper.classList.add("Hide");
+        document.body.style.overflow = "auto";
+
+        const event = calendar.getEventById(selectedEvent);
+
+        event.setProp('title', updatedData.title);
+        console.log('start:', updatedData.start, 'end:', updatedData.end);
+        console.log('event before:', event.start, event.end);
+        event.setDates(updatedData.start, updatedData.end);
+        event.setProp('color', updatedData.color);
+
+        if (Object.hasOwn(updatedData.extendedProps, "type")) {
+            event.setExtendedProp('type', updatedData.extendedProps["type"]);
+        }
+        if (Object.hasOwn(updatedData.extendedProps, "repo")) {
+            event.setExtendedProp('repo', updatedData.extendedProps["repo"]);
+        }
+    } catch (err) {
+        console.error(err)
+    }
+})
+
+let calendar;
+
+deleteEventBtnModal.addEventListener("click", async () => {
+    await deleteEvent(selectedEvent);
+    const event = calendar.getEventById(selectedEvent)
+    eventEditModal.classList.add("Hide");
+    dialogWrapper.classList.add("Hide")
+    document.body.style.overflow = "auto";
+    event?.remove();
+})
+
+async function openEventEditorModal(id, title, colour, start, end, extendedProps) {
+    selectedEvent = id;
+    dialogWrapper.appendChild(eventEditModal);
+    dialogWrapper.classList.remove("Hide")
+    document.body.style.overflow = "hidden";
+    eventEditModal.classList.remove("Hide");
+    eventTitleInputModal.value = title
+    await showEventTypes(typesContainerModal)
+    await showRepos(selectRepoContainerModal);
+    console.log(colour)
+    colorPickerModal.color.hexString = colour;
+
+    for (const child of typesContainerModal.children) {
+        if (child.textContent === extendedProps["type"]) {
+            eventTypeSelected = extendedProps["type"]
+            child.classList.add("goalSelectedStyle")
+        }
+    }
+    for (const child of selectRepoContainerModal.children) {
+        if (child.textContent === extendedProps["repo"]) {
+            eventRepoSelected = extendedProps["repo"]
+            child.classList.add("goalSelectedStyle")
+        }
+    }
+
+    const [startDate, startTime] = toDateAndTimeStrings(start);
+    const [endDate, endTime] = toDateAndTimeStrings(end);
+
+    startDatePickerInputModal.value = startDate;
+    startTimePickerInputModal.value = startTime;
+    endDatePickerInputModal.value = endDate;
+    endTimePickerInputModal.value = endTime;
+}
+
+function scheduleView() {
+    const calendarEl = document.getElementById('calendar');
+
+    calendar = new Calendar(calendarEl, {
+        plugins: [dayGridPlugin, interactionPlugin, timeGridPlugin, listPlugin],
+        displayEventTime: true,
+        timeZone: 'local',
+        initialView: 'dayGridMonth',
+        selectable: true,
+        headerToolbar: {
+            left: 'prev,next today',
+            center: 'title',
+            right: 'dayGridMonth,timeGridWeek,timeGridDay,listWeek'
+        },
+        eventTimeFormat: {
+            hour: 'numeric',
+            minute: '2-digit',
+            meridiem: 'short'
+        },
+        selectable: true,
+        selectAllow: function(selectInfo) {
+            return selectInfo.start >= new Date();
+        },
+        selectConstraint: {
+            start: new Date().toISOString(),
+            end: '2099-01-01'
+        },
+        eventAllow: function(dropInfo, draggedEvent) {
+            return dropInfo.start >= new Date();
+        },
+        editable: true,
+        eventDurationEditable: true,
+        events: async function(info, successCallback, failureCallback) {
+            const data = await getEvents();
+            if (Array.isArray(data)) {
+                successCallback(data);
+            } else {
+                failureCallback(data)
+            }
+        },
+        dateClick: function (info) {
+        alert('Clicked on: ' + info.dateStr);
+        },
+        eventClick: function (info) {
+        alert('Event: ' + info.event.title);
+        },
+        eventDrop: async function(info) {
+            const data = await getEvent(info.event.id);
+            await updateEvent(data.id, data.title, info.event.start, info.event.end, data.color, data.extendedProps)
+        },
+        eventResize: async function(info) {
+            const data = await getEvent(info.event.id);
+            await updateEvent(data.id, data.title, info.event.start, info.event.end, data.color, data.extendedProps)
+        },
+        eventClick: async function(info) {
+            const data = await getEvent(info.event.id);
+            openEventEditorModal(data.id, data.title, data.color, data.start, data.end, data.extendedProps)
+        }
+    });
+
+    calendar.render();
+}
 
 function addToDate(date, timeframe) {
     const result = new Date(date); // clone so we don't mutate the original
@@ -2413,24 +3391,20 @@ function addToDate(date, timeframe) {
     }
   
     return result;
-  }
+}
 
-async function createStudyGoal() {
-    let goal_length = (hours * 60) + minutes;
-    if (goalTypeOption === "notes_to_review") {
-        goal_length = noteCount;
-    } else if (goalTypeOption === "flashcards_to_review") {
-        goal_length = cardCount;
-    }
-    const userId = await getCurrentUserId()
+async function createStudyGoal(timeframeOption, goalTypeOption, endTime, goal_length, isGoalRepeat, startTime) {
+
     const payload = {
         goalTimeframe: timeframeOption,
         goalType: goalTypeOption,
         endTime: endTime,
-        goalLength: goal_length
+        goalLength: goal_length,
+        goalRestart: isGoalRepeat,
+        startTime: startTime
     }
 
-    const res = await fetch(`http://localhost:3000/users/${userId}/goals`, {
+    const res = await fetch(`/api/users/goals`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
@@ -2441,11 +3415,12 @@ async function createStudyGoal() {
 
     const data = await res.json();
 
-    if (res.ok) { 
+    if (res.ok) {
         createStudyRepoBackBtn.classList.add("Hide");
         showMessageBox(createGoalPageMessageBox, "created goal successfully, going back to home...");
-        timeframeOption = "";
-        goalTypeOption = "";
+        timeframeOption = "daily";
+        goalTypeOption = "study_time";
+        isGoalRepeat = false;
         endTime = "";
         setCurrentPage('goalsPage')
         setTimeout(async () => await showCurrentPage(), 1000);
@@ -2464,19 +3439,90 @@ function populateGoalsPlaceholderMessages(container, message) {
     container.appendChild(placeholderMessageCon)
 }
 
-function customGoalDatePicker () {
+function customGoalDatePicker() {
     flatpickr("#end-date-picker", {
         minDate: "today",        // can't pick a date before today
         dateFormat: "Y-m-d",     // matches Postgres-friendly format
         onChange: function(selectedDates, dateStr) {
-          endTime = dateStr;
+            const selected = selectedDates[0];
+            const today = new Date();
+            const isToday = selected.toDateString() === today.toDateString();
+
+            if (isToday) {
+                const now = new Date();
+                const hh = String(now.getHours()).padStart(2, '0');
+                const mm = String(now.getMinutes()).padStart(2, '0');
+                timePicker.set('minTime', `${hh}:${mm}`);
+            } else {
+                timePicker.set('minTime', null); // no restriction on future dates
+            }
+            endTime = dateStr;
         }
     });
 }
 
+const pickerInstances = {};
+
+function customEventTimeDatePicker(type, pickerId, timePickerId) {
+    if (type === "time") {
+        pickerInstances[pickerId] = flatpickr(`#${pickerId}`, {
+            enableTime: true,
+            noCalendar: true,
+            dateFormat: "H:i",
+            time_24hr: true,
+            minuteIncrement: 1
+        });
+        return pickerInstances[pickerId];
+
+    } else if (type === "date") {
+        pickerInstances[pickerId] = flatpickr(`#${pickerId}`, {
+            dateFormat: "Y-m-d",
+            minDate: "today",
+            onChange: function(selectedDates) {
+                const selected = selectedDates[0];
+                const today = new Date();
+                const isToday = selected.toDateString() === today.toDateString();
+
+                const timePicker = pickerInstances[timePickerId]; // look it up instead of relying on outer scope
+                if (!timePicker) return;
+
+                if (isToday) {
+                    const now = new Date();
+                    const hh = String(now.getHours()).padStart(2, '0');
+                    const mm = String(now.getMinutes()).padStart(2, '0');
+                    timePicker.set('minTime', `${hh}:${mm}`);
+                } else {
+                    timePicker.set('minTime', null);
+                }
+            }
+        });
+        return pickerInstances[pickerId];
+    }
+}
+
+async function starStudyRepo(isStarred) {
+    const repoId = parseInt(localStorage.getItem("currentRepo"))
+    const payload = {
+        isStarred: isStarred
+    }
+
+    const res = await fetch(`/api/repos/${repoId}/star`, {
+        method: 'PUT',
+        credentials: "include",
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+    })
+
+    if (res.ok) {
+        return true
+    } else {
+        return false
+    }
+}
+
 async function getStudyRepo() {
-    const repoId = localStorage.getItem("currentRepo")
-    const res = await fetch(`http://localhost:3000/repos/${repoId}`, {
+    const repoId = parseInt(localStorage.getItem("currentRepo"))
+    const res = await fetch(`/api/repos/${repoId}`, {
         credentials: 'include'
     })
 
@@ -2488,7 +3534,7 @@ async function getStudyRepo() {
         localStorage.setItem("previousFolder", null);
         studyRepoName.textContent = data[0].reponame.toUpperCase();
         studyRepoContentContainer.innerHTML = "";
-        new buildStudyRepoContent(data[0].id);
+        new buildStudyRepoContent(data[0].id, data[0].is_starred);
     } else {
         setCurrentPage("studyReposPage");
         await showCurrentPage()
@@ -2496,7 +3542,7 @@ async function getStudyRepo() {
 }
 
 async function deleteStudyRepo(repoId) {
-    const res = await fetch(`http://localhost:3000/repos/${repoId}`, {
+    const res = await fetch(`/api/repos/${repoId}`, {
         method: 'DELETE',
         credentials: 'include'
     })
@@ -2517,7 +3563,7 @@ async function deleteStudyRepo(repoId) {
 }
 
 async function getReposSummary() {
-    const res = await fetch('http://localhost:3000/repos/', {
+    const res = await fetch('/api/repos/', {
         credentials: 'include'
     })
 
@@ -2530,16 +3576,77 @@ async function getReposSummary() {
             recentReponame.textContent = "No recent StudyRepos"
             recentStudyReposSummary.appendChild(recentReponame)
         } else {
-            data.forEach(repo => {
-                new createRecentReposCards(repo.id, repo.reponame, repo.last_accessed_at)
-            })
+            for (const obj of data) {
+                if (obj.is_starred) {
+                    createSpecialContainer(recentStudyReposSummary, "⭐️Starred Repos", "starredReposCon", "Recent-Starred-Repos-Container");
+                    break
+                }
+            }
+            for (const repo of data) {
+                new createRecentReposCards(repo.id, repo.reponame, repo.last_accessed_at, repo.is_starred)
+            }
         }
     }
 }
 
+async function checkIfGoalsCompleted() {
+
+    const goals = await getAllUserGoals()
+
+    for (const goal of goals) {
+        if (goal.completed) {
+            continue
+        }
+        checkIfGoalCompleted(goal.user_id, goal.id, goal.goal_timeframe, goal.start_time, goal.end_time, goal.goal_length, goal.goal_type )
+    }
+}
+
+async function checkIfGoalCompleted(id, goalId, timeframe, startTime, endTime, length, type) {
+    const res = await fetch(`/api/users/stats?timeframe=${timeframe}&start=${startTime}&end=${endTime}`, {
+        credentials: 'include'
+    })
+
+    const data = await res.json();
+
+    if (res.ok) {
+        if (data.main) {
+            if (type === "study_time") {
+                if (data.main.period_seconds >= Number(length)) {
+                    await updateGoalCompletion(goalId)
+                }
+            } else if (type === "notes_to_review") {
+                if (data.main.period_notes >= Number(length)) {
+                    await updateGoalCompletion(goalId)
+                }
+            } else if (type === "flashcards_to_review") {
+                if (data.main.period_flashcards >= Number(length)) {
+                    await updateGoalCompletion(goalId)
+                }
+            }
+        }
+    }
+}
+
+async function updateGoalCompletion(goalId) {
+    const payload = {
+        isCompleted: true
+    }
+    const res = await fetch(`/api/users/${goalId}/completion`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify(payload)
+    });
+
+    if (res.ok) {
+        return true;
+    } else {
+        return false
+    }
+}
+
 async function getDocumentsSummary() {
-    const userId = await getCurrentUserId();
-    const res = await fetch(`http://localhost:3000/files/${userId}/files`, {
+    const res = await fetch(`/api/files/files`, {
         credentials: 'include'
     })
 
@@ -2554,15 +3661,20 @@ async function getDocumentsSummary() {
         } else {
             recentDocumentsSummary.innerHTML = "";
             for (const obj of data) {
-                new createRecentDocumentCards(obj.id, obj.filename, obj.url, obj.file_type, obj.file_size, obj.uploaded_at)
+                if (obj.is_favourite) {
+                    createSpecialContainer(recentDocumentsSummary, "❤️Favourite Documents", "favouriteDocumentsCon", "Recent-Favourite-Documents-Container");
+                    break
+                }
+            }
+            for (const obj of data) {
+                new createRecentDocumentCards(obj.id, obj.filename, obj.url, obj.file_type, obj.file_size, obj.uploaded_at, obj.is_favourite)
             }
         }
     }
 }
 
 async function getUserStats() {
-    const id = await getCurrentUserId();
-    const res = await fetch(`http://localhost:3000/users/${id}/stats`, {
+    const res = await fetch(`/api/users/stats?timeframe=daily`, {
         credentials: 'include'
     })
 
@@ -2585,20 +3697,17 @@ async function getUserStats() {
 
     const data = await res.json();
 
-    console.log(data)
-
     if (res.ok) {
         notesViewedToday.textContent = data.main.notes_today;
         flashcardsViewedToday.textContent = data.main.flashcards_today;
         currentStreak.innerHTML = "";
         totalHours.innerHTML = "";
         totalToday.innerHTML = "";
-        currentStreakValue.textContent = `${data.other.current_streak} days`;
+        currentStreakValue.textContent = `days: ${data.other.current_streak ?? 0}`;
         const hours = data.main.total_seconds / 3600;
         const todayHours = data.main.seconds_today / 3600
-        console.log(hours, todayHours)
         totalHoursValue.textContent = hours < 0.1 ? `${Math.round(data.main.total_seconds)}s` : hours.toFixed(1) + 'h';
-        totalTodayValue.textContent = todayHours < 0.1 ? `${Math.round(data.main.seconds_today)}s` : hours.toFixed(1) + 'h';
+        totalTodayValue.textContent = todayHours < 0.1 ? `${Math.round(data.main.seconds_today)}s` : todayHours.toFixed(1) + 'h';
         currentStreak.appendChild(currentStreakLabel)
         currentStreak.appendChild(currentStreakValue)
         totalHours.appendChild(totalHoursLabel)
@@ -2610,15 +3719,59 @@ async function getUserStats() {
     }
 }
 
-async function getUserAnalytics() {
-    const currentUserId = await getCurrentUserId();
-    const res = await fetch(`http://localhost:3000/users/${currentUserId}/analytics`, {
+async function updateNotesView(noteId, isViewed, repoId) {
+    const payload = {
+        isViewed: isViewed,
+        repoId: repoId
+    }
+    const res = await fetch(`/api/repos/${noteId}/notesView`, {
+        method: 'PUT',
+        credentials: 'include',
+        headers: {'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+    })
+
+    const data = await res.json();
+
+    if (res.ok) {
+        return data
+    } else {
+        console.log(data.error)
+    }
+}
+
+async function updateFlashcardsView(flashcardId, isViewed) {
+    const payload = {
+        isViewed: isViewed
+    }
+    const res = await fetch(`/api/repos/${flashcardId}/flashcardsView`, {
+        method: 'PUT',
+        credentials: 'include',
+        headers: {'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+    })
+
+    const data = await res.json();
+
+    if (res.ok) {
+        return data
+    } else {
+        console.log(data.error)
+    }
+}
+
+async function getUserAnalytics(returnData = false, sessionId = -1) {
+    
+    const res = await fetch(`/api/users/${sessionId}/analytics`, {
         credentials: 'include'
     })
 
     const data = await res.json();
 
     if (res.ok) {
+        if (returnData) {
+            return data
+        }
         displayData(data);
     } else {
         console.log(data.error)
@@ -2647,7 +3800,6 @@ function buildWeekData(rows) {
         hours: match ? parseFloat(match.hours) : 0
       });
     }
-    console.log(result)
     return result;
 }
 
@@ -2710,7 +3862,7 @@ function displayData(rows) {
 }
 
 async function getRepoFolders(repoId, folderParent = 0) {
-    const res = await fetch(`http://localhost:3000/repos/${repoId}/${folderParent}/folders`, {
+    const res = await fetch(`/api/repos/${repoId}/${folderParent}/folders`, {
         credentials: 'include'
     })
 
@@ -2752,8 +3904,8 @@ async function getRepoFolders(repoId, folderParent = 0) {
 }
 
 async function getRepoFolder() {
-    const folderId = localStorage.getItem("currentFolder");
-    const res = await fetch(`http://localhost:3000/repos/${folderId}/folder`, {
+    const folderId = parseInt(localStorage.getItem("currentFolder"));
+    const res = await fetch(`/api/repos/${folderId}/folder`, {
         credentials: 'include'
     })
 
@@ -2766,13 +3918,27 @@ async function getRepoFolder() {
     }
 }
 
-async function startRepoSession() {
+async function getRepoDocument(fileId) {
     const userId = await getCurrentUserId();
+    const res = await fetch(`/api/files/${fileId}/file`, {
+        credentials: 'include'
+    })
+
+    const data = await res.json();
+
+    if (res.ok) {
+        return data
+    } else {
+        console.log(data.error)
+    }
+}
+
+async function startRepoSession() {
     const payload = {
         repoId: parseInt(localStorage.getItem("currentRepo"))
     }
 
-    const res = await fetch(`http://localhost:3000/repos/${userId}/sessionStart`, {
+    const res = await fetch(`/api/repos/sessionStart`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
@@ -2790,33 +3956,97 @@ async function startRepoSession() {
 
 async function endRepoSession(numNotesReviewed = 0, numFlashcardsReviewed = 0) {
     const sessionId = parseInt(localStorage.getItem("sessionId"));
+    console.log(numNotesReviewed)
     const payload = {
         notesReviewed: numNotesReviewed,
         flashcardsReviewed: numFlashcardsReviewed
     }
 
-    const res = await fetch(`http://localhost:3000/repos/${sessionId}/sessionEnd`, {
+    const res = await fetch(`/api/repos/${sessionId}/sessionEnd`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
         body: JSON.stringify(payload)
     })
 
-    const session = await res.json();
+    const session = await res.json();  
+
+    if (res.ok) {
+        console.log(session.id)
+        await checkReviewedItems(session.id)
+    } else {
+        console.log(session.error)
+    }
+}
+
+async function updateRepoSession(sessionId, numNotes, numFlashcards) {
+    const payload = {
+        numNotes: numNotes,
+        numFlashcards: numFlashcards
+    }
+
+    const res = await fetch(`/api/users/${sessionId}/sessionUpdate`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify(payload)
+    })
+
+    const data = await res.json();
 
     if (!res.ok) {
-        console.log(session.error)
+        return data.error
+    }
+}
+
+async function checkReviewedItems(sessionId) {
+    const userId = await getCurrentUserId();
+    const notes = await getAllUserNotes();
+    const flashcards = await getAllUserFlashcards();
+    const analytics = await getUserAnalytics(true, sessionId);
+    let sessionNotesCount = 0;
+    let sessionFlashcardsCount = 0;
+
+    for (let note of notes) {
+        if (note.updated_at > analytics.started_at &&  note.updated_at < analytics.ended_at) {
+            sessionNotesCount++
+        }
+    }
+
+    for (let flashcard of flashcards) {
+        if (flashcard.updated_at > analytics.started_at &&  flashcard.updated_at < analytics.ended_at) {
+            sessionFlashcardsCount++
+        }
+    }
+
+    await updateRepoSession(sessionId, sessionNotesCount, sessionFlashcardsCount);
+}
+
+async function getUpcomingEventsSummary() {
+    const events = await getEvents();
+
+    upcomingEventsSummary.innerHTML = "";
+    if (events.length === 0) {
+        const placeholder = document.createElement("p");
+        placeholder.textContent = "Nothing upcoming";
+        upcomingEventsSummary.appendChild(placeholder)
+    } else {
+        for (const event of events) {
+            if (!event.inHistory) {
+                new createEventCard(event.id, event.title, event.start, event.end, event.extendedProps)
+            }
+        }
     }
 }
 
 async function createRepoFolder(repoId, folderName, parent = null) {
     const payload = {
-        id: repoId,
+        repoId: repoId,
         folderName: folderName,
         folderParent: parent
     }
 
-    const res = await fetch("http://localhost:3000/repos/folders", {
+    const res = await fetch("/api/repos/folders", {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
@@ -2855,7 +4085,7 @@ async function createRepoFolder(repoId, folderName, parent = null) {
 async function deleteRepoFolder(folderId) {
     const currentRepo = parseInt(localStorage.getItem("currentRepo"))
 
-    const res = await fetch(`http://localhost:3000/repos/${currentRepo}/${folderId}/folders`, {
+    const res = await fetch(`/api/repos/${currentRepo}/${folderId}/folders`, {
         method: 'DELETE',
         credentials: 'include'
     })
@@ -2863,6 +4093,7 @@ async function deleteRepoFolder(folderId) {
     const data = await res.json();
 
     if (res.ok) {
+        isAfterFolderDeletion = true;
         dialogWrapper.classList.remove("Hide")
         dialogWrapper.innerHTML = "";
         document.body.style.overflow = "hidden";
@@ -2889,8 +4120,22 @@ async function deleteRepoFolder(folderId) {
     }
 }
 
+export async function getAllUserNotes() {
+    const res = await fetch(`/api/repos/allNotes`, {
+        credentials: 'include'
+    })
+
+    const data = await res.json();
+
+    if (res.ok) {
+        return data
+    } else {
+        return data.error
+    }
+}
+
 async function getRepoNotes(repoId, parentFolder = 0) {
-    const res = await fetch(`http://localhost:3000/repos/${repoId}/${parentFolder}/notes`, {
+    const res = await fetch(`/api/repos/${repoId}/${parentFolder}/notes`, {
         credentials: 'include'
     })
 
@@ -2915,6 +4160,7 @@ async function getRepoNotes(repoId, parentFolder = 0) {
                 notesOfFolderContainer.appendChild(placeholderMessageCon);
             }
         } else {
+            let pinnedConId = "pinnedNotesConParent";
             if (parentFolder === 0) {
                 parentFolder = null;
             } else {
@@ -2922,23 +4168,84 @@ async function getRepoNotes(repoId, parentFolder = 0) {
                 notesCon = notesOfFolderContainer;
             }
             for (const note of notes) {
+                if (note.is_pinned) {
+                    if (notesCon === notesOfFolderContainer) {
+                        pinnedConId = "pinnedNotesConFolder"
+                    }
+                    createSpecialContainer(notesCon, "Pinned Notes", pinnedConId, "Pinned-Notes-Container");
+                    break
+                }
+            }
+            for (const note of notes) {
                 if (note.folder_id === parentFolder) {
-                    new createNoteCards(note.id, note.title, note.content, notesCon);
+                    new createNoteCards(note.id, note.title, note.content, notesCon, note.repo_id, note.is_pinned, pinnedConId);
                 }
             }
         }
     }
 }
 
-async function createRepoNote(repoId, title, folderId = null, content = null) {
+pinNoteBtn.addEventListener("click", async () => {
+    if (pinNote.classList.contains("material-icons-outlined")) {
+        const data = await pinRepoNote(true);
+        if (data) {
+            pinNote.classList.remove("material-icons-outlined");
+            pinNote.classList.add("material-icons");
+            pinNoteLabel.textContent = "PINNED";
+        }
+    } else if (pinNote.classList.contains("material-icons")) {
+        const data = await pinRepoNote(false);
+        if (data) {
+            pinNote.classList.remove("material-icons");
+            pinNote.classList.add("material-icons-outlined");
+            pinNoteLabel.textContent = "PIN";
+        }
+    }
+})
+
+async function pinRepoNote(isPinned) {
+    const noteId = parseInt(localStorage.getItem("noteId"));
     const payload = {
-        id: repoId,
+        isPinned: isPinned
+    }
+    const res = await fetch(`/api/repos/${noteId}/pin`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify(payload)
+    })
+
+    if (res.ok) {
+        return true
+    } else {
+        return false
+    }
+}
+
+export async function getRepoNote(noteId) {
+    const res = await fetch(`/api/repos/${noteId}/note`, {
+        credentials: 'include'
+    })
+
+    const data = await res.json();
+
+    if (res.ok) {
+        return data
+    } else {
+        return data.error
+    }
+}
+
+async function createRepoNote(repoId, title, folderId = null, content = null) {
+    const userId = await getCurrentUserId()
+    const payload = {
+        repoId: repoId,
         title: title,
         folderId: folderId,
         content: content
     }
 
-    const res = await fetch("http://localhost:3000/repos/notes", {
+    const res = await fetch(`/api/repos/notes`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
@@ -2948,6 +4255,7 @@ async function createRepoNote(repoId, title, folderId = null, content = null) {
     const data = await res.json();
 
     if (res.ok) {
+        getNoteContent(' ', data.title, data.id);
         setCurrentPage("noteEditorPage");
         await showCurrentPage();
     } else {
@@ -2955,13 +4263,13 @@ async function createRepoNote(repoId, title, folderId = null, content = null) {
     }
 }
 
-export async function updateRepoNote(id, noteId, noteName, noteContent) {
+export async function updateRepoNote(repoId, noteId, noteName, noteContent) {
     const payload = {
         noteId: noteId,
         noteTitle: noteName,
         noteContent: noteContent
     }
-    const res = await fetch(`http://localhost:3000/repos/${id}/notes`, {
+    const res = await fetch(`/api/repos/${repoId}/notes`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
@@ -2980,7 +4288,7 @@ export async function updateRepoNote(id, noteId, noteName, noteContent) {
 async function deleteRepoNote(noteId) {
     const currentRepo = parseInt(localStorage.getItem("currentRepo"))
 
-    const res = await fetch(`http://localhost:3000/repos/${currentRepo}/${noteId}/notes`, {
+    const res = await fetch(`/api/repos/${currentRepo}/${noteId}/notes`, {
         method: 'DELETE',
         credentials: 'include'
     })
@@ -2988,6 +4296,7 @@ async function deleteRepoNote(noteId) {
     const data = await res.json();
 
     if (res.ok) {
+        isAfterNoteDeletion = true;
         dialogWrapper.classList.remove("Hide")
         dialogWrapper.innerHTML = "";
         document.body.style.overflow = "hidden";
@@ -3015,9 +4324,8 @@ async function deleteRepoNote(noteId) {
 }
 
 async function deleteRepoDocument(fileId) {
-    const currentRepo = parseInt(localStorage.getItem("currentRepo"))
 
-    const res = await fetch(`http://localhost:3000/files/${currentRepo}/${fileId}`, {
+    const res = await fetch(`/api/files/${fileId}/delete`, {
         method: 'DELETE',
         credentials: 'include'
     })
@@ -3052,7 +4360,7 @@ async function deleteRepoDocument(fileId) {
 }
 
 async function getRepoFlashcards(repoId, parentFolder = 0) {
-    const res = await fetch(`http://localhost:3000/repos/${repoId}/${parentFolder}/flashcards`, {
+    const res = await fetch(`/api/repos/${repoId}/${parentFolder}/flashcards`, {
         credentials: 'include'
     })
 
@@ -3093,6 +4401,20 @@ async function getRepoFlashcards(repoId, parentFolder = 0) {
     }
 }
 
+async function getRepoFlashcard(flashcardId) {
+    const res = await fetch(`/api/repos/${flashcardId}/flashcard`, {
+        credentials: 'include'
+    })
+
+    const data = await res.json();
+
+    if (res.ok) {
+        return data
+    } else {
+        return data.error
+    }
+}
+
 async function createRepoFlashcard(title, answer) {
     const repoId = parseInt(localStorage.getItem("currentRepo"))
     const folderId = parseInt(localStorage.getItem("currentFolder"))
@@ -3103,7 +4425,7 @@ async function createRepoFlashcard(title, answer) {
         back: answer
     }
 
-    const res = await fetch('http://localhost:3000/repos/flashcards', {
+    const res = await fetch(`/api/repos/flashcards`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
@@ -3111,29 +4433,101 @@ async function createRepoFlashcard(title, answer) {
     })
 
     if (res.ok) {
+        const currentFolder = parseInt(localStorage.getItem("currentFolder")) || null;
+        createFlashcardBackBtn.classList.add("Hide")
         showMessageBox(createFlashcardPageMessageBox, "Flashcard created successfully")
-        /*createStudyRepoBackBtn.classList.add("Hide");
-        showMessageBox(createRepoPageMessageBox, "Flashcard created successfully, going back to studyrepos...");
-        name.value = "";
-        description.value = "";
-        setCurrentPage('studyReposPage')
-        setTimeout(async () => await showCurrentPage(), 1000);*/
+        createFlashcardTitleInput.value = "";
+        createFlashcardAnswerInput.value = "";
+        if (currentFolder === null) {
+            setCurrentPage('studyRepoPage')
+        } else {
+            setCurrentPage('folderPage')
+        }
+        setTimeout(async () => await showCurrentPage(), 1000);
     } else {
         showMessageBox(createFlashcardPageMessageBox, data.error || "Something went wrong")
     }
 }
 
+async function deleteRepoFlashcard(flashcardId) {
+
+    const res = await fetch(`/api/repos/${flashcardId}/flashcard/delete`, {
+        method: 'DELETE',
+        credentials: 'include'
+    })
+
+    const data = await res.json();
+
+    if (res.ok) {
+        dialogWrapper.classList.remove("Hide")
+        dialogWrapper.innerHTML = "";
+        document.body.style.overflow = "hidden";
+        const dialogText = "Flashcard deleted successfully."
+        const btnArr = [
+            {
+                btnId: "dialogOkayBtn",
+                btnText: "Okay"
+            }
+        ]
+        new createDialog(dialogText, btnArr);
+    } else {
+        dialogWrapper.classList.remove("Hide")
+        dialogWrapper.innerHTML = "";
+        document.body.style.overflow = "hidden";
+        const dialogText = data.error || "Something went wrong";
+        const btnArr = [
+            {
+                btnId: "dialogOkayBtn",
+                btnText: "Okay"
+            }
+        ]
+        new createDialog(dialogText, btnArr);
+    }
+}
+
+async function showEventTypes(container) {
+    const types = await getEventTypes();
+    if (types.length === 0) {
+        editEventTypeBtn.classList.add("Hide");
+    }
+    container.innerHTML = "";
+    for (const type of types) {
+        new createEventTypePill(type.id, type.type, container);
+    }
+
+    if (container === typesContainer) {
+        container.appendChild(addEventTypeBtn);
+        container.appendChild(editEventTypeBtn);
+    }
+}
+
+async function showRepos(container) {
+    const res = await fetch('/api/repos/', {
+        credentials: 'include'
+    })
+
+    const repos = await res.json();
+
+    if (res.ok) {
+        container.innerHTML = "";
+        for (const repo of repos) {
+            new createRepoPill(repo.id, repo.reponame, container)
+        }
+    }
+}
+
 async function logout() {
-    await fetch('http://localhost:3000/auth/logout', {
+    await fetch('/api/auth/logout', {
         method: 'POST',
         credentials: 'include'
     })
     localStorage.removeItem("dl_option");
     setCurrentPage('loginPage');
+    await showCurrentPage();
 }
 
 async function getCurrentuser() {
-    const res = await fetch('http://localhost:3000/auth/me', {
+    const res = await fetch('/api/auth/me', {
         credentials: 'include'
     })
 
@@ -3145,7 +4539,7 @@ async function getCurrentuser() {
 }
 
 async function getCurrentUserId() {
-    const res = await fetch('http://localhost:3000/auth/me', {
+    const res = await fetch('/api/auth/me', {
         credentials: 'include'
     })
 
@@ -3157,7 +4551,7 @@ async function getCurrentUserId() {
 }
 
 async function getCurrentUserEmail() {
-    const res = await fetch('http://localhost:3000/auth/me', {
+    const res = await fetch('/api/auth/me', {
         credentials: 'include'
     })
 
@@ -3175,9 +4569,18 @@ async function showCurrentUser() {
     currentUserBtn.textContent = user;
     currentUserBtn.classList.add("Header-Label-Btn");
     headerCurrentUserLabelContainer.appendChild(currentUserBtn);
+
+    currentUserBtn.addEventListener("click", () => {
+        isMenuOpen = !isMenuOpen;
+        if (isMenuOpen) {
+            userMenu.classList.remove("Hide");
+        } else {
+            userMenu.classList.add("Hide");
+        }
+    })
 }
 
-function showMessageBox(messageBoxEl, message) {
+export function showMessageBox(messageBoxEl, message) {
     messageBoxEl.classList.remove("Hide");
     let messageEl = document.createElement("p");
     messageEl.textContent = message;
@@ -3202,29 +4605,44 @@ function showSelectedGoalTypeStyle() {
     })
 
     if (goalTypeOption === "study_time") {
-        goalDurationOrNumConLabel.textContent = "GOAL: STUDY DURATION";
+        goalDurationOrNumConLabel.textContent = "SET STUDY DURATION";
         studyTimeGoal.classList.add("goalSelectedStyle");
         studyDurationContainer.classList.remove("Hide");
     } else if (goalTypeOption === "notes_to_review") {
-        goalDurationOrNumConLabel.textContent = "GOAL: NOTES TO REVIEW";
+        goalDurationOrNumConLabel.textContent = "SET NUMBER OF NOTES TO REVIEW";
         notesToReviewGoal.classList.add("goalSelectedStyle");
         numNotesContainer.classList.remove("Hide");
     } else if (goalTypeOption === "flashcards_to_review") {
-        goalDurationOrNumConLabel.textContent = "GOAL: FLASHCARDS TO REVIEW";
+        goalDurationOrNumConLabel.textContent = "SET NUMBER OF FLASHCARDS TO REVIEW";
         flashcardsToReviewGoal.classList.add("goalSelectedStyle"); 
         numFlashcardsContainer.classList.remove("Hide");
     }
 }
 
+function showSelectedIsRepeatStyle() {
+    const repeatBtns = [repeatGoalYesBtn, repeatGoalNoBtn];
+    repeatBtns.forEach(btn => {
+        btn.classList.remove("goalSelectedStyle");
+    })
+
+    if (isGoalRepeat) {
+        repeatGoalYesBtn.classList.add("goalSelectedStyle");
+        repeatGoalNoBtn.classList.remove("goalSelectedStyle");
+    } else {
+        repeatGoalYesBtn.classList.remove("goalSelectedStyle");
+        repeatGoalNoBtn.classList.add("goalSelectedStyle");
+    }
+}
+
 function hideAllPages() {
-    const Pages = [loginPageWrapper, registrationPageWrapper, homePageWrapper, settingsPageWrapper, studyReposPageWrapper, createStudyRepoPageWrapper, studyRepoPageWrapper, studyRepoNotePageWrapper, studyRepoFolderPageWrapper, addDocumentPageWrapper, studyRepoDocumentsPageWrapper, createFlashcardPageWrapper, goalsPageWrapper, createGoalPageWrapper];
+    const Pages = [loginPageWrapper, registrationPageWrapper, homePageWrapper, settingsPageWrapper, studyReposPageWrapper, createStudyRepoPageWrapper, studyRepoPageWrapper, studyRepoNotePageWrapper, studyRepoFolderPageWrapper, addDocumentPageWrapper, studyRepoDocumentsPageWrapper, createFlashcardPageWrapper, goalsPageWrapper, createGoalPageWrapper, studyRepoSchedulePageWrapper, addEventPageWrapper];
     Pages.forEach(page => {
         page.classList.add("Hide");
     })
 }
 
 //used to set the current page the user is on
-function setCurrentPage(currentPage) {
+export function setCurrentPage(currentPage) {
     const setPage = localStorage.setItem("currentPage", currentPage);
     return setPage;
 }
@@ -3236,10 +4654,17 @@ function getCurrentPage() {
 }
 
 //shows the surrent page the user is on by using getCurrentPage() then checking the returned value
-async function showCurrentPage() {
+export async function showCurrentPage() {
     const currentPage = getCurrentPage()
 
     hideAllPages();
+
+    const User = await getCurrentuser()
+    if (User === undefined) {
+        loginPageWrapper.classList.remove("Hide");
+        setCurrentPage("loginPage");
+        return
+    }
 
     if (currentPage === "loginPage") {
         loginPageWrapper.classList.remove("Hide");
@@ -3252,6 +4677,9 @@ async function showCurrentPage() {
         await getUserStats();
         await getUserAnalytics();
         await getStudyGoalsSummary();
+        await checkIfDayPassed();
+        await checkIfGoalsCompleted();
+        await getUpcomingEventsSummary();
     } else if (currentPage === "settingsPage") {
         settingsPageWrapper.classList.remove("Hide");
         await populateSettingsInfo()
@@ -3272,18 +4700,30 @@ async function showCurrentPage() {
         addDocumentPageWrapper.classList.remove("Hide");
     } else if (currentPage === "documentsPage") {
         studyRepoDocumentsPageWrapper.classList.remove("Hide");
-        await getAllUserDocuments();
+        await showAllUserDocuments();
     } else if (currentPage === "addFlashcardPage") {
         createFlashcardPageWrapper.classList.remove("Hide");
     } else if (currentPage === "goalsPage") {
         goalsPageWrapper.classList.remove("Hide");
+        await checkIfGoalsCompleted();
         await getStudyGoals();
     } else if (currentPage === "createGoalPage") {
         createGoalPageWrapper.classList.remove("Hide");
         showSelectedGoalTypeStyle();
+        showSelectedIsRepeatStyle();
+        showSelectedTimeframeStyle();
+    } else if (currentPage === "schedulePage") {
+        studyRepoSchedulePageWrapper.classList.remove("Hide");
+        scheduleView()
+    } else if (currentPage === "addEventPage") {
+        addEventPageWrapper.classList.remove("Hide");
+        await showEventTypes(typesContainer);
+        await showRepos(selectRepoContainer);
     } else {
         loginPageWrapper.classList.remove("Hide");
     }
+
+    endTime = "";
 }
 
 async function init() {

@@ -11,6 +11,7 @@ body {
 
 .Wrapper {
     position: relative;
+    min-width: 500px;
 }
 
 .Home-Page-Wrapper, .Settings-Page-Wrapper, .Study-Repos-Page-Wrapper {
@@ -121,6 +122,7 @@ body {
 }
 
 .Top-Bar-Header-Container {
+    position: relative;
     display: grid;
     grid-template-columns: 1fr auto 1fr;
     align-items: center;
@@ -181,6 +183,10 @@ body {
     box-shadow: 0 2px 5px rgba(0,0,0,0.23);
     height: 100%;
     color: black;
+    display: flex;
+    justify-content: center;
+    flex-direction: row;
+    align-items: center;
 }
 
 .Top-Bar-Btn:hover {
@@ -315,17 +321,18 @@ body {
 .Summary-Content {
     border: black 1.5px solid;
     border-radius: 6px;
-    padding: 5px;
+    padding: 7px;
     margin-left: 10px;
     box-shadow: 0 2px 5px rgba(0,0,0,0.35);
     display: flex;
     flex-direction: column;
-    gap: 5px;
+    gap: 7px;
+    height: 370px;
 }
 
-#recentDocumentsSummary {
+#recentDocumentsSummary, #upcomingEventsSummary {
     overflow-y: scroll;
-    max-height: 370px;
+    height: 370px;
     padding-bottom: 80px;
 }
 
@@ -341,6 +348,34 @@ body {
 
 .Summary-Content p {
     font-family: monospace;
+}
+
+.Recent-Favourite-Documents-Container, .Recent-Starred-Repos-Container, .Pinned-Notes-Container {
+    border: black 1.5px solid;
+    border-radius: 6px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.45);
+    display: flex;
+    flex-direction: column;
+}
+
+.Items-Container {
+    padding: 7px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    max-height: 140px;
+    overflow-y: scroll;
+}
+
+.Recent-Favourite-Documents-Container .Special-Container-Title, .Recent-Starred-Repos-Container .Special-Container-Title, .Pinned-Notes-Container .Special-Container-Title {
+    font-weight: bold;
+    font-size: 16px;
+}
+
+.Special-Container-Title {
+    font-family: monospace;
+    border-bottom: black 1.5px solid;
+    padding: 5px 7px;
 }
 
 .Create-Repo-Inputs-Containers {
@@ -362,6 +397,38 @@ body {
     border-radius: 6px;
     padding: 15px 10px;
     box-shadow: 0 2px 5px rgba(0,0,0,0.35);
+}
+
+.Goal-Timeframes-Container {
+    display: flex;
+    flex-direction: row;
+    gap: 5px;
+}
+
+.Goal-Timeframes-Container button {
+    padding: 6.5px 8px;
+    border: black 1.5px solid;
+    font-weight: bold;
+    background-color: white;
+    border-radius: 6px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.15);
+}
+
+.Goal-Timeframes-Container .timeDateCon {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 5px;
+    border-radius: 6px;
+    font-weight: bold;
+}
+
+.timeDateCon div {
+    border: black 1.5px solid;
+    border-radius: 6px;
+    padding: 6.5px 8px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.15);
+    font-size: 13px;
 }
 
 .createRepoLabel {
@@ -587,7 +654,7 @@ body {
     background-color: rgba(255, 255, 255, 0.7);
     position: fixed;
     top: 0px;
-    z-index: 10001;
+    z-index: 100010;
     width: 100%;
     height: 100vh;
     display: flex;
@@ -678,11 +745,11 @@ body {
     color: black;
 }
 
-#comfirmDeleteBtn, #comfirmFolderNameBtn, #confirmNoteNameBtn, #comfirmFolderOfFolderNameBtn, #confirmNoteOfFolderNameBtn, #comfirmFolderDeleteBtn, #comfirmNoteDeleteBtn, #comfirmDocumentDeleteBtn, #comfirmStartGoalSelectionBtn {
+#comfirmDeleteBtn, #comfirmFolderNameBtn, #confirmNoteNameBtn, #comfirmFolderOfFolderNameBtn, #confirmNoteOfFolderNameBtn, #comfirmFolderDeleteBtn, #comfirmNoteDeleteBtn, #comfirmDocumentDeleteBtn, #confirmDeleteViewerBtn, #comfirmReposDeleteBtn, #confirmFlashcardDeleteBtn, #comfirmEventTypeNameInputBtn, #comfirmEventTypeRenameInputBtn, #confirmDeleteEventTypeBtn, #confirmEventDeleteBtn {
     border-right: black 0.95px solid;
 }
 
-#confirmCancelBtn, #confirmCancelFolderBtn, #confirmCancelNoteBtn, #confirmCancelFolderOfFolderBtn, #confirmCancelNoteOfFolderBtn, #confirmFolderCancelBtn, #confirmNoteCancelBtn, #confirmDocumentCancelBtn, #confirmGoalSelectionBtn {
+#confirmCancelBtn, #confirmCancelFolderBtn, #confirmCancelNoteBtn, #confirmCancelFolderOfFolderBtn, #confirmCancelNoteOfFolderBtn, #confirmFolderCancelBtn, #confirmNoteCancelBtn, #confirmDocumentCancelBtn, #confirmCancelViewerBtn, #confirmReposCancelBtn, #confirmFlashcardCancelBtn, #confirmCancelEventTypeNameInputBtn, #confirmCancelEventTypeRenameInputBtn, #cancelDeleteEventTypeBtn, #confirmEventCancelBtn {
     border-left: black 0.95px solid;
 }
 
@@ -982,6 +1049,19 @@ ul[data-type="taskList"] li > div > p {
     border: black 1.5px solid;
     border-radius: 6px;
     position: relative;
+    align-items: center;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.15);
+}
+
+.upcomingEventCard {
+    display: flex;
+    flex-direction: column;
+    padding: 5px;
+    border: black 1.5px solid;
+    border-radius: 6px;
+    position: relative;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.15);
+    justify-content: left;
 }
 
 .recentGoalCard {
@@ -993,12 +1073,28 @@ ul[data-type="taskList"] li > div > p {
     align-items: center;
     justify-content: space-between;
     gap: 5px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.15);
+}
+
+.eventTagsContainer {
+    display: flex;
+    flex-direction: row;
+    gap: 4px;
+    padding: 4px 0px;
+}
+
+.eventTagsContainer button {
+    border: black 1.5px solid;
+    border-radius: 6px;
+    padding: 3px 5px;
+    font-family: monospace;
+    background-color: white;
 }
 
 .moreInfoOverlay {
     position: absolute;
     padding: 4px;
-    background-color: rgba(255, 255, 255, 0.8);
+    background-color: rgba(255, 255, 255, 1);
     border: black 1.5px solid;
     top: 10px;
     right: 20px;
@@ -1070,6 +1166,7 @@ ul[data-type="taskList"] li > div > p {
     padding: 5px;
     border: black 1.5px solid;
     border-radius: 6px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.15);
 }
 
 .streakAndHoursCon div {
@@ -1083,6 +1180,7 @@ ul[data-type="taskList"] li > div > p {
     width: 100%;
     white-space: nowrap;
     justify-content: center;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.15);
 }
 
 .streakAndHoursCon div span {
@@ -1106,6 +1204,7 @@ ul[data-type="taskList"] li > div > p {
     border-radius: 6px;
     padding: 1.2rem;
     padding-bottom: 2rem;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.15);
 }
 
 .chart-container > div {
@@ -1139,9 +1238,7 @@ ul[data-type="taskList"] li > div > p {
     display: flex;
     flex-direction: column;
     gap: 5px;
-    border: black 1.5px solid;
     width: 100%;
-    padding: 5px;
     border-radius: 6px;
 }
 
@@ -1150,7 +1247,7 @@ ul[data-type="taskList"] li > div > p {
     border: black 1.5px solid;
     height: 100%;
     width: 100%;
-    border-radius: 4px;
+    border-radius: 6px;
     padding: 20px;
     color: black;
     font-family: 'Courier New', Courier, monospace;
@@ -1158,6 +1255,7 @@ ul[data-type="taskList"] li > div > p {
     flex-direction: column;
     gap: 5px;
     justify-content: center;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.15);
 }
 
 .notesAndFlashcardBasicInfo div p {
@@ -1181,6 +1279,10 @@ ul[data-type="taskList"] li > div > p {
     justify-content: center;
     align-items: center;
     box-shadow: 0 2px 5px rgba(0,0,0,0.25);
+}
+
+.flashcardCard {
+    position: relative;
 }
 
 .flashcardsCon {
@@ -1237,29 +1339,39 @@ ul[data-type="taskList"] li > div > p {
     padding: 5px;
 }
 
+div.stepper {
+    border: black 2px solid;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.35);
+}
+
 .stepper button {
-    border: black 1.5px solid;
-    padding: 5px 8px;
+    border: black 2px solid;
+    padding: 0px 5px;
     color: black;
     background-color: white;
     border-radius: 5px;
-    font-size: 20px;
+    font-size: 17.5px;
+    font-weight: bold;
     display: flex;
     justify-content: center;
     flex-direction: column;
     align-items: center;
 }
 
-.goalSelectedStyle {
-    background-color: black;
-    color: white;
+.stepper button:hover {
+    box-shadow: 0 2px 5px rgba(0,0,0,0.35);
+}
+
+.Goal-Timeframes-Container button.goalSelectedStyle {
+    border: black 2px solid;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.35);
 }
 
 .Goal-Card-Container {
     display: flex;
     flex-direction: row;
     align-items: center;
-    border: black 1.5px solid;
+    border: black 1.7px solid;
     border-radius: 6px;
     padding: 3px 8px;
     gap: 10px;
@@ -1279,7 +1391,7 @@ ul[data-type="taskList"] li > div > p {
 }
 
 .Goal-Card-More-Info-Container div {
-    border: black 1.5px solid;
+    border: black 2px solid;
     border-radius: 6px;
     padding: 4px;
     text-align: center;
@@ -1287,6 +1399,7 @@ ul[data-type="taskList"] li > div > p {
 
 .Goal-Card-More-Info-Container div p {
     font-size: 15px;
+    font-weight: bold;
 }
 
 .Goal-Card-Summary-Type-Container p {
@@ -1322,23 +1435,336 @@ ul[data-type="taskList"] li > div > p {
     font-size: 13px;
 }
 
+.flatpickr-calendar {
+    z-index: 9999123432 !important;
+}
+
 #recentGoalsSummary {
-    max-height: 200px;
     overflow-y: scroll;
 }
 
-.Selected-Goal-Card-Style {
+.Selected-Event-Type-Btns {
     opacity: 0.5;
 }
 
-.noSelectCon .Goal-Card-Container {
-    background-color: black;
-    color: white;
+.Go-To-Repo-Btn-Con {
+    margin-left: auto;
+    padding: 2px;
 }
 
-.noSelectCon div div div {
+.Go-To-Repo-Btn-Con button {
+    border: black 1.5px solid;
+    padding: 5px 6px;
     background-color: white;
-    color: black;
+    font-size: 13px;
+    font-weight: bold;
+    font-family: monospace;
+    border-radius: 6px;
+    height: 100%;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.17);
+}
+
+.User-Menu {
+    position: absolute;
+    right: 8px;
+    top: 37px;
+    background-color: white;
+    padding: 7px;
+    border: black 1.5px solid;
+    border-radius: 8px;
+    min-width: 200px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.25);
+}
+
+.User-Menu div button {
+    width: 100%;
+    border: black 1.5px solid;
+    padding: 6px;
+    background-color: white;
+    font-family: monospace;
+    border-radius: 5px;
+    font-size: 14px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.15);
+}
+
+.Event-Types-Container {
+    display: flex;
+    flex-direction: row;
+    gap: 5px;
+    flex-wrap: wrap;
+}
+
+.Event-Types-Container button {
+    font-family: monospace;
+    font-size: 13px;
+}
+
+
+.Event-Edit-Modal {
+    background-color: white;
+}
+
+.Types-And-Repos-Con, .Duration-Colour-Con {
+    display: flex;
+    flex-direction: row;
+    gap: 10px;
+}
+
+.Types-And-Repos-Con div {
+    width: 100%;
+}
+
+.EventTimeDate {
+    display: flex;
+    flex-direction: column;
+}
+/* ==========================================================================
+   Calendar container
+   ========================================================================== */
+#calendar {
+  border: 2px solid #000000;
+  border-radius: 12px;
+  overflow: hidden;
+  width: 100%;
+  height: 100vh;
+}
+
+/* ==========================================================================
+   FullCalendar theme variables
+   ========================================================================== */
+.fc {
+  --fc-border-color: #000000;
+  --fc-page-bg-color: #ffffff;
+  --fc-neutral-bg-color: #ffffff;
+  --fc-list-event-hover-bg-color: #f2f2f2;
+  --fc-today-bg-color: #f2f2f2;
+
+  --fc-button-bg-color: #ffffff;
+  --fc-button-text-color: #000000;
+  --fc-button-border-color: #000000;
+  --fc-button-hover-bg-color: #ffffff;
+  --fc-button-hover-text-color: #ffffff;
+  --fc-button-hover-border-color: #000000;
+  --fc-button-active-bg-color: #000000;
+  --fc-button-active-text-color: #ffffff;
+  --fc-button-active-border-color: #000000;
+
+  --fc-event-bg-color: #000000;
+  --fc-event-border-color: #000000;
+  --fc-event-text-color: #ffffff;
+
+  font-family: Arial;
+  color: #000000;
+}
+
+/* ==========================================================================
+   Toolbar (prev/next/today, title, view switcher)
+   ========================================================================== */
+.fc .fc-toolbar {
+  padding: 16px 16px 0;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.fc .fc-toolbar-title {
+  font-size: 15px;
+  font-weight: bold;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.fc .fc-toolbar-chunk:last-child .fc-button-group {
+  display: inline-flex;
+}
+
+.fc .fc-toolbar-chunk:last-child .fc-button {
+  padding: 6px 14px;
+}
+
+/* Buttons */
+.fc .fc-button {
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 6px 12px;
+  box-shadow: none !important;
+  transition: background-color 0.12s ease, color 0.12s ease;
+  color: #000000 !important;
+  background-color: #ffffff !important;
+  border-color: #000000 !important;
+  border-width: 1.5px;
+  white-space: nowrap;
+  min-width: max-content;
+}
+
+.fc .fc-button:hover:not(:disabled) {
+  color: #ffffff !important;
+  background-color: #000000 !important;
+}
+
+.fc .fc-button-primary:not(:disabled).fc-button-active {
+  color: #ffffff !important;
+  background-color: #000000 !important;
+  box-shadow: none !important;
+}
+
+.fc .fc-button-primary:not(:disabled):active {
+  box-shadow: none !important;
+}
+
+.fc .fc-button:focus {
+  box-shadow: none !important;
+}
+
+.fc .fc-today-button {
+  opacity: 1;
+}
+
+.fc .fc-today-button:disabled {
+  color: #000000;
+  background: #ffffff;
+  border-color: #000000;
+  opacity: 0.6;
+}
+
+/* ==========================================================================
+   Day-of-week header row (SUN MON TUE...)
+   ========================================================================== */
+.fc .fc-col-header-cell {
+  background: #ffffff;
+  padding: 8px 0;
+}
+
+.fc .fc-col-header-cell-cushion {
+  color: #000000; /* fixed: was #000000, invisible against black background */
+  font-size: 12.5px;
+  font-weight: bold;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+/* ==========================================================================
+   Day grid (month view cells)
+   ========================================================================== */
+.fc .fc-daygrid-day-number {
+  font-size: 12.5px;
+  font-weight: bold;
+  color: #000000;
+  padding: 6px 8px;
+  text-decoration: none;
+}
+
+.fc .fc-daygrid-day.fc-day-today {
+  background: repeating-linear-gradient(
+    45deg,
+    #f2f2f2,
+    #f2f2f2 6px,
+    #ffffff 6px,
+    #ffffff 12px
+  );
+}
+
+.fc .fc-daygrid-day.fc-day-today .fc-daygrid-day-number {
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.fc-day-other .fc-daygrid-day-number {
+  color: #b3b3b3;
+}
+
+/* ==========================================================================
+   Events
+   ========================================================================== */
+.fc .fc-daygrid-event {
+  border-radius: 0;
+  font-size: 11px;
+  font-weight: 500;
+  padding: 1px 4px;
+  border: 1.5px solid #000000;
+  cursor: pointer;
+}
+
+.fc-event {
+    border-radius: 7px !important;
+    padding: 2px 5px !important;
+    font-size: 13px !important;
+    font-family: monospace !important;
+    border: black 2px solid !important;
+}
+
+.fc-event.fc-event-mirror,
+.fc-event.fc-event-dragging {
+  opacity: 0.6;
+}
+
+.fc .fc-daygrid-more-link {
+  font-size: 10px;
+  font-weight: 600;
+  color: #000000;
+  text-decoration: underline;
+}
+
+/* ==========================================================================
+   Time grid (week/day views)
+   ========================================================================== */
+.fc .fc-timegrid-slot-label-cushion,
+.fc .fc-timegrid-axis-cushion {
+  font-size: 10px;
+  color: #000000;
+}
+
+.fc .fc-timegrid-now-indicator-line {
+  border-color: #000000;
+  border-width: 1.5px;
+}
+
+.fc .fc-timegrid-now-indicator-arrow {
+  border-color: #000000;
+  color: #000000;
+}
+
+/* ==========================================================================
+   List view
+   ========================================================================== */
+.fc .fc-list-day-cushion {
+  background: #000000;
+  color: #ffffff;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.fc .fc-list-event:hover td {
+  background: #f2f2f2;
+}
+
+/* ==========================================================================
+   Grid borders
+   ========================================================================== */
+.fc-theme-standard td,
+.fc-theme-standard th {
+  border-color: #000000;
+  border-width: 2px;
+  border-bottom-width: 0px;
+  border-right-width: 0px;
+}
+
+.fc-theme-standard th {
+    border-bottom-width: 2px;
+}
+
+.fc-scrollgrid {
+  border-color: #000000 !important;
+  border-top-width: 2px !important;
+  border-bottom-width: 0px !important;
+  border-right-width: 0px !important;
+  border-left-width: 0px !important;
 }
 
 :focus {
@@ -1539,11 +1965,42 @@ input.flatpickr-input.flatpickr-input:focus {
     outline: none;
 }
 
+.colourRectangle {
+    padding: 15px;
+    border: black 1.5px solid;
+    border-radius: 6px;
+    background: linear-gradient(to right, green, red);
+    max-width: 500px;
+    max-height: 25px;
+}
+
+button {
+    transition: all 0.1s ease;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.35);
+}
+
+button:hover {
+    box-shadow: 0 2px 5px rgba(0,0,0,0.35);
+}
+
+button:active {
+    transform: translateY(1px);
+    box-shadow: inset 0 1px 5px rgba(0,0,0,0.35);
+}
+
 #studyRepoEditBtns.Hide {
     display: none;
 }
 
 #goalsEditBtns.Hide {
+    display: none;
+}
+
+#recentGoalsSummary p.Hide {
+    display: none;
+}
+
+#folderEditBtns.Hide {
     display: none;
 }
 
