@@ -2,3 +2,4 @@
 /node_modules
 /backend/.env
 frontend/assets
+backup_before_migrations.dump

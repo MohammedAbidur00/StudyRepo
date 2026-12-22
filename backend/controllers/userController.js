@@ -1,4 +1,47 @@
 const pool = require('../db')
+const { syncStudyTimeMission } = require('../controllers/xpController')
+
+async function checkForStreakReset(userId) {
+    const result = await pool.query(
+        `SELECT
+            (last_completed < date_trunc('day', now()) - INTERVAL '1 day') AS missed_day,
+            (last_completed < date_trunc('day', now())) AS is_new_day
+         FROM userstats WHERE user_id = $1`,
+        [userId]
+    )
+    if (result.rows.length === 0) {
+        throw new Error(`userstats not found for user ${userId}`)
+    }
+
+    const { missed_day, is_new_day } = result.rows[0]
+
+    if (missed_day) {
+        await pool.query('UPDATE userstats SET current_streak = 0 WHERE user_id = $1', [userId])
+        console.log("missed day")
+    }
+    if (is_new_day) {
+        await pool.query('UPDATE userstats SET completed_today = false WHERE user_id = $1', [userId])
+        await pool.query('UPDATE dailymission SET mission_notes_completed = false, mission_flashcards_completed = false, mission_documents_completed = false, mission_study_time_completed = false, is_all_three = false WHERE user_id = $1', [userId])
+        console.log("new day")
+    }
+}
+
+async function runLastReset(userId) {
+  const user_id = userId
+  const result = await pool.query(`UPDATE userstats
+         SET last_reset_date = CURRENT_DATE
+         WHERE user_id = $1
+           AND (last_reset_date IS NULL
+                OR last_reset_date < CURRENT_DATE)
+         RETURNING user_id`, [user_id])
+
+  if (result.rowCount === 0) {
+      console.log("Already reset today");
+      return;
+  }
+
+  await checkForStreakReset(user_id);
+}
 
 const getUsers = async (req, res) => {
   if (req.user.role !== 'admin') {
@@ -51,7 +94,15 @@ const deleteUser = async (req, res) => {
 
 const getUserStats = async (req, res) => {
     const user_id = req.user.id
-    const { timeframe = "daily", start, end } = req.query;
+    const { timeframe = "daily", start, end } = req.query
+
+    await runLastReset(user_id);
+
+    try {
+      await syncStudyTimeMission(user_id)
+    } catch (err) {
+      console.error('Failed to sync study-time mission:', err)
+    }
 
     let periodStart, periodEnd;
     const now = new Date();
@@ -103,6 +154,7 @@ const getUserStats = async (req, res) => {
         COALESCE(SUM(EXTRACT(EPOCH FROM (ended_at - started_at))), 0) AS total_seconds,
         COALESCE(SUM(notes_reviewed), 0) AS total_notes,
         COALESCE(SUM(flashcards_reviewed), 0) AS total_flashcards,
+        COALESCE(SUM(documents_reviewed), 0) AS total_documents,
 
         COALESCE(SUM(EXTRACT(EPOCH FROM (ended_at - started_at)))
           FILTER (WHERE started_at >= $2 AND started_at < $3), 0) AS period_seconds,
@@ -110,13 +162,17 @@ const getUserStats = async (req, res) => {
           FILTER (WHERE started_at >= $2 AND started_at < $3), 0) AS period_notes,
         COALESCE(SUM(flashcards_reviewed)
           FILTER (WHERE started_at >= $2 AND started_at < $3), 0) AS period_flashcards,
+        COALESCE(SUM(documents_reviewed)
+          FILTER (WHERE started_at >= $2 AND started_at < $3), 0) AS period_documents,
 
         COALESCE(SUM(EXTRACT(EPOCH FROM (ended_at - started_at)))
           FILTER (WHERE DATE(started_at) = CURRENT_DATE), 0) AS seconds_today,
         COALESCE(SUM(notes_reviewed)
           FILTER (WHERE DATE(started_at) = CURRENT_DATE), 0) AS notes_today,
         COALESCE(SUM(flashcards_reviewed)
-          FILTER (WHERE DATE(started_at) = CURRENT_DATE), 0) AS flashcards_today
+          FILTER (WHERE DATE(started_at) = CURRENT_DATE), 0) AS flashcards_today,
+        COALESCE(SUM(documents_reviewed)
+          FILTER (WHERE DATE(started_at) = CURRENT_DATE), 0) AS documents_today
 
       FROM useranalytics
       WHERE user_id = $1
@@ -139,18 +195,9 @@ const getUserStats = async (req, res) => {
 
 const getLastReset = async (req, res) => {
     const user_id = req.user.id
-    const result = await pool.query('SELECT last_reset FROM userstats WHERE user_id = $1', [user_id])
+    const result = await pool.query('SELECT last_reset_date FROM userstats WHERE user_id = $1', [user_id])
     if (result.rows.length === 0) {
       return res.status(404).json({ error: "Stats not found" })
-    }
-    res.status(200).json(result.rows[0])
-}
-
-const updateLastReset = async (req, res) => {
-    const user_id = req.user.id
-    const result = await pool.query('UPDATE userstats SET last_reset = NOW() WHERE user_id = $1 RETURNING *', [user_id])
-    if (result.rows.length === 0) {
-      return res.status(404).json({ error: "Stats not found "})
     }
     res.status(200).json(result.rows[0])
 }
@@ -175,8 +222,8 @@ const getUserAnalytics = async (req, res) => {
 const updateUserAnalytics = async (req, res) => {
     const { sessionId } = req.params
     const user_id = req.user.id
-    const { numNotes, numFlashcards } = req.body
-    const result = await pool.query('UPDATE useranalytics SET notes_reviewed = $1, flashcards_reviewed = $2 WHERE id = $3 AND user_id = $4 RETURNING *', [numNotes, numFlashcards, sessionId, user_id])
+    const { numNotes, numFlashcards, numDocuments } = req.body
+    const result = await pool.query('UPDATE useranalytics SET notes_reviewed = $1, flashcards_reviewed = $2, documents_reviewed = $3 WHERE id = $4 AND user_id = $5 RETURNING *', [numNotes, numFlashcards, numDocuments, sessionId, user_id])
     if (result.rows.length === 0) {
       return res.status(404).json({ error: "Session not found" })
     }
@@ -347,4 +394,4 @@ const deleteEvent = async (req, res) => {
   res.status(200).json(result.rows[0]);
 }
 
-module.exports = { getUsers, getUser, updateUser, deleteUser, getUserStats, getUserAnalytics, getGoals, getGoal, createGoal, updateGoalCompletion, getLastReset, updateLastReset, updateUserAnalytics, getEventTypes, createEventType, updateEventType, deleteEventType, getEvents, createEvent, updateEvent, getEvent, deleteEvent }
+module.exports = { getUsers, getUser, updateUser, deleteUser, getUserStats, getUserAnalytics, getGoals, getGoal, createGoal, updateGoalCompletion, getLastReset, updateUserAnalytics, getEventTypes, createEventType, updateEventType, deleteEventType, getEvents, createEvent, updateEvent, getEvent, deleteEvent }

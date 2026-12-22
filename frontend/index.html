@@ -58,18 +58,24 @@
                 </div>
                 <div class="Top-Bar-Btns-Container">
                     <div>
-                        <button id="openStudyReposBtn" class="Top-Bar-Btn">STUDY REPOS</button>
-                        <button id="openStudyGoals" class="Top-Bar-Btn">STUDY GOALS</button>
-                        <button id="openScheduleBtn" class="Top-Bar-Btn">SCHEDULE</button>
-                        <button id="openDocumentsBtn" class="Top-Bar-Btn">DOCUMENTS</button>
-                        <button class="Top-Bar-Btn">ANALYTICS</button>
-                        <button id="openSettingsBtn" class="Top-Bar-Btn">SETTINGS</button>
-                        <button class="Top-Bar-Btn material-icons">star</button>
+                        <button id="openStudyReposBtn" class="Top-Bar-Btn Lower-Padding">STUDY REPOS</button>
+                        <button id="openStudyGoals" class="Top-Bar-Btn Lower-Padding">STUDY GOALS</button>
+                        <button id="openScheduleBtn" class="Top-Bar-Btn Lower-Padding">SCHEDULE</button>
+                        <button id="openDocumentsBtn" class="Top-Bar-Btn Lower-Padding">DOCUMENTS</button>
+                        <button class="Top-Bar-Btn Lower-Padding">ANALYTICS</button>
+                        <button id="openSettingsBtn" class="Top-Bar-Btn Lower-Padding">SETTINGS</button>
+                        <button class="Top-Bar-Btn material-icons Lower-Padding">star</button>
                     </div>
                 </div>
             </div>
             <div class="Page-Content">
-                <div id="analyticsSum" class="Summary-Container">
+                <div id="userWelcomeBox" class="Summary-Container home-card home-card--welcome">
+                    <div><p>Current User: <span id="infoBarUser"></span></p></div>
+                    <div><p>Todays Date: <span id="infoBarDate"></span></p></div>
+                    <div><p>Experience Amount: <span id="infoBarXp"></span></p></div>
+                    <div><p>Experience Level: <span id="infoBarLevel"></span></p></div>
+                </div>
+                <div id="analyticsSum" class="Summary-Container home-card home-card--analytics">
                     <div class="Sumary-Container-Label">
                         <p>ANALYTICS SUMMARY</p>
                     </div>
@@ -87,7 +93,9 @@
                                         <p>Hours studied this week</p>
                                     </div>
                                 </div>
-                                <canvas id="weeklyHoursChart"></canvas>
+                                <div class="chart-canvas-wrap">
+                                    <canvas id="weeklyHoursChart"></canvas>
+                                </div>
                             </div>
                             <div class="notesAndFlashcardBasicInfo">
                                 <div>
@@ -98,17 +106,21 @@
                                     <p>Flashcards Reviewed Today</p>
                                     <h2 id="flashcardsViewedToday"></h2>
                                 </div>
+                                <div>
+                                    <p>Documents Reviewed Today</p>
+                                    <h2 id="documentsViewedToday"></h2>
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
-                <div class="Summary-Container">
+                <div class="Summary-Container home-card home-card--docs">
                     <div class="Sumary-Container-Label">
                         <p>RECENT DOCUMENTS</p>
                     </div>
                     <div id="recentDocumentsSummary" class="Summary-Content"></div>
                 </div>
-                <div class="Summary-Container">
+                <div class="Summary-Container home-card home-card--upcoming">
                     <div class="Sumary-Container-Label">
                         <p>UPCOMING</p>
                     </div>
@@ -116,13 +128,32 @@
                         <p>Nothing upcoming</p>
                     </div>
                 </div>
-                <div id="recentStudyBasesSum" class="Summary-Container Summary-Container-Repo-Con">
+                <div id="recentStudyBasesSum" class="Summary-Container Summary-Container-Repo-Con home-card home-card--repos">
                     <div class="Sumary-Container-Label">
                         <p>RECENT STUDY REPOS</p>
                     </div>
                     <div id="recentStudyReposSummary" class="Summary-Content"></div>
                 </div>
-                <div class="Summary-Container">
+                <div class="Summary-Container Mission-Container home-card home-card--missions">
+                    <div class="Sumary-Container-Label">
+                        <p>DAILY MISSION</p>
+                    </div>
+                    <div id="" class="Summary-Content">
+                        <div class="Recent-Favourite-Documents-Container">
+                            <div>
+                                <p class="Special-Container-Title">>Study Time</p>
+                            </div>
+                            <div id="missionCardsContainerST" class="Items-Container"></div>
+                        </div>
+                        <div class="Recent-Favourite-Documents-Container">
+                            <div>
+                                <p class="Special-Container-Title">>Resource Review</p>
+                            </div>
+                            <div id="missionCardsContainerRR" class="Items-Container"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="Summary-Container Goals-Container home-card home-card--goals">
                     <div class="Sumary-Container-Label">
                         <p>GOALS REMINDER</p>
                     </div>
@@ -145,7 +176,6 @@
                         <button class="Top-Bar-Btn">USER SETTINGS</button>
                         <button class="Top-Bar-Btn">APP SETTINGS</button>
                         <button id="logoutBtn" class="Top-Bar-Btn">LOGOUT</button>
-                        <button class="Top-Bar-Btn material-icons">star</button>
                     </div>
                 </div>
             </div>
@@ -205,9 +235,6 @@
                         <button id="cancelReposEditBtn" class="Top-Bar-Btn Hide">CANCEL</button>
                         <button id="selectReposBtn" class="Top-Bar-Btn Hide">SELECT</button>
                         <button id="deleteReposBtn" class="Top-Bar-Btn Hide">DELETE</button>
-                    </div>
-                    <div>
-                        <button class="Top-Bar-Btn material-icons">star</button>
                     </div>
                 </div>
             </div>
@@ -349,7 +376,6 @@
                                 <p id="pinNoteLabel">PIN</p>
                             </button>
                         </div>
-                        <button class="Top-Bar-Btn material-icons">star</button>
                     </div>
                 </div>
             </div>
@@ -376,7 +402,6 @@
                             <button class="Top-Bar-Btn">SELECT</button>
                         </div>
                         <button id="folderDeleteBtn" class="Top-Bar-Btn">DELETE FOLDER</button>
-                        <button class="Top-Bar-Btn material-icons">star</button>
                     </div>
                 </div>
             </div>
@@ -420,9 +445,12 @@
                 </div>
                 <div class="Top-Bar-Btns-Container">
                     <div>
-                        <button class="Top-Bar-Btn">+ ADD DOCUMENT</button>
-                        <button class="Top-Bar-Btn">EDIT DOCUMENTS</button>
-                        <button class="Top-Bar-Btn material-icons">star</button>
+                        <button class="Top-Bar-Btn">ALL</button>
+                        <button class="Top-Bar-Btn">IMAGE</button>
+                        <button class="Top-Bar-Btn">PDF</button>
+                        <button class="Top-Bar-Btn">DOCX</button>
+                        <button class="Top-Bar-Btn">PPTX</button>
+                        <button class="Top-Bar-Btn">TXT</button>
                     </div>
                 </div>
             </div>
@@ -480,7 +508,6 @@
                             <button id="editGoalsSelectBtn" class="Top-Bar-Btn">SELECT</button>
                         </div>
                         <button id="viewGoalsHistoryBtn" class="Top-Bar-Btn">VIEW HISTORY</button>
-                        <button class="Top-Bar-Btn material-icons">star</button>
                     </div>
                 </div>
             </div>
@@ -583,7 +610,6 @@
                 <div class="Top-Bar-Btns-Container">
                     <div>
                         <button id="addEventBtn" class="Top-Bar-Btn">+ ADD EVENT</button>
-                        <button class="Top-Bar-Btn material-icons">star</button>
                     </div>
                 </div>
             </div>
@@ -668,6 +694,11 @@
                 </div>
             </div>
         </div>
+        <div id="checkInboxPageWrapper" class="Check-Inbox-Page-Wrapper">
+            <div><h1>Check your inbox</h1></div>
+            <div><p>After you have verified your email come back and login</p></div>
+            <div><button id="goToLoginPageFromCheck">Go to the login page</button></div>
+        </div>
     </div>
 
     <div id="fileFullViewerWrapper" class="Full-Viewer Hide">
@@ -686,7 +717,6 @@
                     <button id="favouriteBtn" class="Top-Bar-Btn">
                         <span id="favouriteIcon" class="material-icons in-btn-size">favorite_border</span>
                         <p>FAVOURITE</p></button>
-                    <button class="Top-Bar-Btn material-icons">star</button>
                 </div>
             </div>
         </div>

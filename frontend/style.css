@@ -177,7 +177,7 @@ body {
     border: black 1.5px solid;
     border-radius: 6px;
     background-color: white;
-    padding: 2px 10px;
+    padding: 6px 10px;
     font-weight: bold;
     white-space: nowrap;
     box-shadow: 0 2px 5px rgba(0,0,0,0.23);
@@ -187,6 +187,15 @@ body {
     justify-content: center;
     flex-direction: row;
     align-items: center;
+}
+
+.strikeThroughClass {
+  text-decoration: 2px line-through;
+  color: black;
+}
+
+.Lower-Padding {
+    padding: 2px 10px
 }
 
 .Top-Bar-Btn:hover {
@@ -256,14 +265,9 @@ body {
     border-radius: 8px;
     padding-top: 0;
     padding-left: 0;
-    flex: 1 1 300px;
-    max-width: 800px;
     gap: 10px;
     box-shadow: 0 2px 5px rgba(0,0,0,0.35);
-}
-
-.Summary-Container-Repo-Con {
-    flex: 0.5 1 300px;
+    flex: 1 1 300px;
 }
 
 .Sumary-Container-Label {
@@ -315,7 +319,7 @@ body {
 }
 
 #analyticsSum {
-    flex: 2 1 500px;
+    flex: 2 1 300px;
 }
 
 .Summary-Content {
@@ -327,7 +331,7 @@ body {
     display: flex;
     flex-direction: column;
     gap: 7px;
-    height: 370px;
+    min-height: 370px;
 }
 
 #recentDocumentsSummary, #upcomingEventsSummary {
@@ -1006,6 +1010,12 @@ ul[data-type="taskList"] li > div > p {
     box-shadow: 0 2px 5px rgba(0,0,0,0.25);
 }
 
+.Document-Container-Main iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+}
+
 .Stop-Scroll {
     overflow: hidden;
 }
@@ -1155,6 +1165,23 @@ ul[data-type="taskList"] li > div > p {
     box-shadow: 0 2px 5px rgba(0,0,0,0.25);
 }
 
+.xpLabel {
+    font-weight: bold;
+    border: black 1.5px solid;
+    border-radius: 4px;
+    padding: 2px 3px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.15);
+    margin: 5px;
+}
+
+.missionCard {
+    padding: 7px;
+    border: black 1.5px solid;
+    border-radius: 6px;
+    align-items: center;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.15);
+}
+
 .overlayViewBtnCon button:hover {
     opacity: 0.6;
 }
@@ -1198,7 +1225,6 @@ ul[data-type="taskList"] li > div > p {
     position: relative;
     border: black 1.5px solid;
     width: 100%;
-    max-width: 500px;
     height: 300px;
     background: white;
     border-radius: 6px;
@@ -1417,11 +1443,20 @@ div.stepper {
     gap: 5px;
 }
 
+.Goal-Card-Summary-More-Info-Container > div {
+    min-width: fit-content;
+}
+
 .Goal-Card-Summary-More-Info-Container div {
     border: black 1.5px solid;
     border-radius: 6px;
-    padding: 4px;
+    padding: 5px;
     text-align: center;
+    min-width: 0;
+    height: 50px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
 }
 
 .summaryGoalType {
@@ -1429,6 +1464,7 @@ div.stepper {
     border-radius: 6px;
     padding: 4px;
     text-align: center;
+
 }
 
 .Goal-Card-Summary-More-Info-Container div p {
@@ -1517,6 +1553,290 @@ div.stepper {
 .EventTimeDate {
     display: flex;
     flex-direction: column;
+}
+
+.Summary-Container.Mission-Container {
+    display: flex;
+}
+
+.Summary-Container.Goals-Container {
+    min-width: 0;
+}
+
+/* ==========================================================================
+   Home dashboard layout
+   ========================================================================== */
+.Home-Page-Wrapper {
+    min-height: 100vh;
+}
+
+.Home-Page-Wrapper .Page-Content {
+    display: grid;
+    grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+        "welcome welcome welcome"
+        "analytics docs upcoming"
+        "repos missions goals";
+    gap: 12px;
+    align-items: stretch;
+    width: 100%;
+    padding: 20px 24px 32px;
+}
+
+.Home-Page-Wrapper .Summary-Container {
+    flex: none;
+    flex-wrap: nowrap;
+    min-width: 0;
+    min-height: 0;
+    height: 100%;
+}
+
+.home-card--welcome { grid-area: welcome; }
+.home-card--analytics { grid-area: analytics; }
+.home-card--docs { grid-area: docs; }
+.home-card--upcoming { grid-area: upcoming; }
+.home-card--repos { grid-area: repos; }
+.home-card--missions { grid-area: missions; }
+.home-card--goals { grid-area: goals; }
+
+.Home-Page-Wrapper .Summary-Content {
+    min-height: 0;
+    height: auto;
+    flex: 1;
+    overflow: auto;
+}
+
+.Home-Page-Wrapper #recentDocumentsSummary,
+.Home-Page-Wrapper #upcomingEventsSummary,
+.Home-Page-Wrapper #recentStudyReposSummary,
+.Home-Page-Wrapper #recentGoalsSummary {
+    height: auto;
+    max-height: 420px;
+    padding-bottom: 8px;
+}
+
+.Home-Page-Wrapper .recentDocumentCard,
+.Home-Page-Wrapper .upcomingEventCard,
+.Home-Page-Wrapper .recentGoalCard {
+    min-width: 0;
+}
+
+.Home-Page-Wrapper .recentDocumentCard > div:first-child,
+.Home-Page-Wrapper .recentGoalCard > div:first-child {
+    min-width: 0;
+    flex: 1;
+}
+
+.Home-Page-Wrapper .makeBold {
+    overflow-wrap: anywhere;
+}
+
+.Home-Page-Wrapper .streakAndHoursCon {
+    flex-wrap: wrap;
+}
+
+.Home-Page-Wrapper .streakAndHoursCon div {
+    flex: 1 1 150px;
+    width: auto;
+    min-width: 0;
+}
+
+.Home-Page-Wrapper .Summary-Analytics-Info-Con {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(150px, 0.75fr);
+    gap: 8px;
+    flex: 0 0 auto;
+    min-height: 0;
+    height: 280px;
+    max-height: 280px;
+    align-items: stretch;
+}
+
+.Home-Page-Wrapper .chart-container {
+    display: flex;
+    flex-direction: column;
+    width: auto;
+    max-width: 100%;
+    height: 330px;
+    max-height: 330px;
+    min-height: 330px;
+    overflow: hidden;
+}
+
+.Home-Page-Wrapper .chart-canvas-wrap {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.Home-Page-Wrapper .chart-canvas-wrap canvas {
+    position: absolute;
+    inset: 0;
+    width: 100% !important;
+    height: 100% !important;
+    max-width: 100%;
+    max-height: 100%;
+}
+
+.Home-Page-Wrapper .notesAndFlashcardBasicInfo {
+    display: flex;
+    flex-direction: column;
+    width: auto;
+    min-width: 0;
+    height: 100%;
+}
+
+.Home-Page-Wrapper .notesAndFlashcardBasicInfo div {
+    flex: 1;
+    height: auto;
+    min-height: 0;
+    padding: 12px 14px;
+}
+
+.Home-Page-Wrapper .missionCard {
+    display: flex;
+    align-items: center;
+}
+
+.Home-Page-Wrapper .missionCard p {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+}
+
+.Home-Page-Wrapper .xpLabel {
+    margin: 0;
+}
+
+.Home-Page-Wrapper .Mission-Container .Items-Container {
+    max-height: none;
+    overflow: visible;
+}
+
+.Check-Inbox-Page-Wrapper {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    gap: 10px;
+    padding: 20px;
+}
+
+.Check-Inbox-Page-Wrapper div {
+    display: flex;
+    text-align: center;
+    flex-wrap: wrap;
+}
+
+.Check-Inbox-Page-Wrapper div p, .Check-Inbox-Page-Wrapper div h1 {
+    font-family: monospace;
+}
+
+.Check-Inbox-Page-Wrapper div h1 {
+    font-size: 30px;
+}
+
+.Check-Inbox-Page-Wrapper div p {
+    font-size: 15px;
+}
+
+.Check-Inbox-Page-Wrapper button {
+    padding: 8px 15px;
+    border: black 1.5px solid;
+    font-family: monospace;
+    font-size: 15px;
+    border-radius: 10px;
+    background-color: white;
+}
+
+#userWelcomeBox {
+    display: flex;
+    flex-direction: row;
+    padding: 5px;
+}
+
+#userWelcomeBox div {
+    border: black 1.5px solid;
+    border-radius: 6px;
+    padding: 9px 8px;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 5px;
+    width: 100%;
+    white-space: nowrap;
+    justify-content: center;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.15);
+    width: fit-content;
+}
+
+#userWelcomeBox div p {
+    font-family: monospace;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+#userWelcomeBox div p span {
+    font-weight: 100;
+    border: black 1.5px solid;
+    padding: 2px;
+    border-radius: 6px;
+}
+
+.Other-Document-Style {
+    border: black 1.5px solid;
+    border-radius: 8px;
+    width: 150px;
+    height: 200px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.25);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.Other-Document-Style p {
+    font-family: monospace;
+    font-size: 20px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+@media (max-width: 900px) {
+    .Home-Page-Wrapper .Summary-Analytics-Info-Con,
+    .Home-Page-Wrapper .chart-container {
+        height: 220px;
+        max-height: 220px;
+        min-height: 220px;
+    }
+}
+
+@media (max-width: 720px) {
+    .Home-Page-Wrapper .Page-Content {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas:
+            "welcome"
+            "analytics"
+            "docs"
+            "upcoming"
+            "repos"
+            "missions"
+            "goals";
+        padding: 16px;
+        margin-top: 96px;
+    }
+
+    .Home-Page-Wrapper .streakAndHoursCon div {
+        justify-content: space-between;
+        white-space: normal;
+    }
+
+    #userWelcomeBox {
+        flex-wrap: wrap;
+    }
 }
 /* ==========================================================================
    Calendar container
@@ -1963,15 +2283,6 @@ button {
   }
 input.flatpickr-input.flatpickr-input:focus {
     outline: none;
-}
-
-.colourRectangle {
-    padding: 15px;
-    border: black 1.5px solid;
-    border-radius: 6px;
-    background: linear-gradient(to right, green, red);
-    max-width: 500px;
-    max-height: 25px;
 }
 
 button {

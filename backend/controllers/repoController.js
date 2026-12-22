@@ -1,4 +1,5 @@
 const pool = require('../db')
+const { addXP, calculateSessionXP, updateMissionCompleted, checkDailyMissionCompleted } = require('./xpController')
 
 const getRepo = async (req, res) => {
     const user_id = req.user.id
@@ -215,9 +216,18 @@ const updateNoteViewed = async (req, res) => {
     const { noteId } = req.params
     const user_id = req.user.id
     const { isViewed, repoId } = req.body
-    const result = await pool.query('UPDATE reponotes SET is_viewed = $1, updated_at = NOW() WHERE id = $2 AND repo_id = $3 AND user_id = $4 RETURNING *', [isViewed, noteId, repoId, user_id])
+    const result = await pool.query('UPDATE reponotes SET is_viewed = $1, updated_at = NOW() WHERE id = $2 AND repo_id = $3 AND user_id = $4 AND is_viewed = false RETURNING *', [isViewed, noteId, repoId, user_id])
     if (result.rows.length === 0) {
         return res.status(404).json({ error: "Note not found" })
+    }
+
+    if (isViewed) {
+        try {
+            await addXP(user_id, "note_reviewed")
+            await updateMissionCompleted(user_id, "notes_review")
+        } catch (err) {
+            console.error(`failed to add XP: ${err}`)
+        }
     }
     res.status(200).json(result.rows[0]);
 }
@@ -311,9 +321,18 @@ const updateFlashcardViewed = async (req, res) => {
     const { flashcardId } = req.params
     const user_id = req.user.id
     const { isViewed } = req.body
-    const result = await pool.query('UPDATE repoflashcards SET is_viewed = $1, updated_at = NOW() WHERE id = $2 AND user_id = $3 RETURNING *', [isViewed, flashcardId, user_id])
+    const result = await pool.query('UPDATE repoflashcards SET is_viewed = $1, updated_at = NOW() WHERE id = $2 AND user_id = $3 AND is_viewed = false RETURNING *', [isViewed, flashcardId, user_id])
     if (result.rows.length === 0) {
         return res.status(404).json({ error: "Flashcard not found" })
+    }
+
+    if (isViewed) {
+        try {
+            await addXP(user_id, "flashcard_reviewed")
+            await updateMissionCompleted(user_id, "flashcards_review")
+        } catch (err) {
+            console.error(`failed to add XP: ${err}`)
+        }
     }
     res.status(200).json(result.rows[0]);
 }
@@ -336,15 +355,78 @@ const startRepoSession = async (req, res) => {
     res.status(201).json(result.rows[0])
 }
 
+const BLOCK_SECONDS = 30 * 60
+const MAX_SESSION_SECONDS = 4 * 60 * 60
+
 const endRepoSession = async (req, res) => {
     const { sessionId } = req.params
     const user_id = req.user.id
-    const { notesReviewed, flashcardsReviewed } = req.body
-    const result = await pool.query('UPDATE useranalytics SET notes_reviewed = $1, flashcards_reviewed = $2, ended_at = now() WHERE id = $3 AND user_id = $4 RETURNING *', [notesReviewed, flashcardsReviewed, sessionId, user_id])
-    if (result.rows.length === 0) {
-        return res.status(404).json({ error: 'Session not found' })
+    const { notesReviewed, flashcardsReviewed, documentsReviewed } = req.body
+
+    const counts = [notesReviewed, flashcardsReviewed, documentsReviewed]
+    if (!counts.every(n => Number.isInteger(n) && n >= 0)) {
+        return res.status(400).json({ error: 'Invalid review counts' })
     }
-    res.status(200).json(result.rows[0])
+
+    try {
+        const result = await pool.query(
+            `UPDATE useranalytics
+             SET notes_reviewed = $1, flashcards_reviewed = $2, documents_reviewed = $3, ended_at = now()
+             WHERE id = $4 AND user_id = $5 AND ended_at IS NULL
+             RETURNING *`,
+            [notesReviewed, flashcardsReviewed, documentsReviewed, sessionId, user_id]
+        )
+        if (result.rows.length === 0) {
+            return res.status(404).json({ error: 'Session not found' })
+        }
+
+        const session = result.rows[0]
+        const rawDuration = (new Date(session.ended_at) - new Date(session.started_at)) / 1000
+        const durationSeconds = Math.min(rawDuration, MAX_SESSION_SECONDS)
+
+        const priorToday = await pool.query(
+            `SELECT COALESCE(SUM(EXTRACT(EPOCH FROM (ended_at - started_at))), 0) AS total
+             FROM useranalytics
+             WHERE user_id = $1
+               AND ended_at IS NOT NULL
+               AND id != $2
+               AND started_at >= date_trunc('day', now())`,
+            [user_id, sessionId]
+        )
+
+        const previousTotal = Number(priorToday.rows[0].total)
+        const newTotal = previousTotal + durationSeconds
+        const xpEarned = calculateSessionXP(previousTotal, newTotal)
+
+        // Award XP (flat amounts based on thresholds)
+        try {
+            if (xpEarned >= 100) {
+                await addXP(user_id, "first_study_time")
+            } else if (xpEarned >= 50) {
+                await addXP(user_id, "normal_study_time")
+            }
+        } catch (err) {
+            console.error('Failed to award session XP:', err)
+        }
+
+        // Mission completion is based on time studied today, not XP
+        try {
+            if (newTotal >= BLOCK_SECONDS) {
+                await pool.query(
+                    'UPDATE dailymission SET mission_study_time_completed = true WHERE user_id = $1',
+                    [user_id]
+                )
+                await checkDailyMissionCompleted(user_id)
+            }
+        } catch (err) {
+            console.error('Failed to update study-time mission:', err)
+        }
+
+        res.status(200).json({ ...session, xpEarned })
+    } catch (err) {
+        console.error('Failed to end session:', err)
+        res.status(500).json({ error: 'Internal server error' })
+    }
 }
 
 const starStudyRepo = async (req, res) => {

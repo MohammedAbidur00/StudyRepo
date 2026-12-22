@@ -5,6 +5,7 @@ import Chart from 'chart.js/auto';
 import flatpickr from "flatpickr";
 import "flatpickr/dist/flatpickr.css";
 import iro from '@jaames/iro';
+import { renderAsync } from "docx-preview";
 
 import { Calendar } from '@fullcalendar/core';
 import dayGridPlugin from '@fullcalendar/daygrid';
@@ -28,6 +29,7 @@ const goalsPageWrapper = document.getElementById("goalsPageWrapper");
 const createGoalPageWrapper = document.getElementById("createGoalPageWrapper");
 const studyRepoSchedulePageWrapper = document.getElementById("studyRepoSchedulePageWrapper");
 const addEventPageWrapper = document.getElementById("addEventPageWrapper");
+const checkInboxPageWrapper = document.getElementById("checkInboxPageWrapper");
 
 const goToRegisterBtn = document.getElementById("goToRegisterBtn");
 const goToLoginBtn = document.getElementById("goToLoginBtn");
@@ -63,6 +65,7 @@ const studyRepoScheduleBackBtn = document.getElementById("studyRepoScheduleBackB
 const createFlashcardBackBtn = document.getElementById("createFlashcardBackBtn");
 const goalsBackBtn = document.getElementById("goalsBackBtn");
 const createGoalBackBtn = document.getElementById("createGoalBackBtn");
+const goToLoginPageFromCheck = document.getElementById("goToLoginPageFromCheck");
 
 const loginPageMessageBox = document.getElementById("loginPageMessageBox");
 const registerPageMessageBox = document.getElementById("registerPageMessageBox");
@@ -309,8 +312,70 @@ let isEventTypesEditMode = false;
 let eventTypeSelected = "";
 let eventRepoSelected = "";
 
-const notesViewed = [];
-const flashcardsViewed = [];
+const MIME_TO_RENDERER = {
+  // Documents
+  "application/pdf": ["pdf", "iframe"],
+  "application/msword": ["doc", "mammoth"],
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document": [
+    "docx",
+    "docx-preview",
+  ],
+  "application/rtf": ["rtf", "mammoth"],
+  "text/plain": ["txt", "pre"],
+  "text/html": ["html", "iframe"],
+  "text/markdown": ["md", "markdown"],
+
+  // Spreadsheets
+  "application/vnd.ms-excel": ["xls", "sheetjs"],
+  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": [
+    "xlsx",
+    "sheetjs",
+  ],
+  "text/csv": ["csv", "sheetjs"],
+  "application/vnd.oasis.opendocument.spreadsheet": ["ods", "sheetjs"],
+
+  // Presentations
+  "application/vnd.ms-powerpoint": ["ppt", "office-viewer"],
+  "application/vnd.openxmlformats-officedocument.presentationml.presentation": [
+    "pptx",
+    "office-viewer",
+  ],
+
+  // Images
+  "image/jpeg": ["jpg", "img"],
+  "image/png": ["png", "img"],
+  "image/gif": ["gif", "img"],
+  "image/webp": ["webp", "img"],
+  "image/svg+xml": ["svg", "img"],
+  "image/bmp": ["bmp", "img"],
+  "image/tiff": ["tiff", "image-library"],
+  "image/avif": ["avif", "img"],
+
+  // Audio
+  "audio/mpeg": ["mp3", "audio"],
+  "audio/wav": ["wav", "audio"],
+  "audio/ogg": ["ogg", "audio"],
+  "audio/mp4": ["m4a", "audio"],
+
+  // Video
+  "video/mp4": ["mp4", "video"],
+  "video/webm": ["webm", "video"],
+  "video/quicktime": ["mov", "video"],
+  "video/x-msvideo": ["avi", "video-library"],
+
+  // Code / Data
+  "application/json": ["json", "json-viewer"],
+  "application/xml": ["xml", "code"],
+  "text/xml": ["xml", "code"],
+  "application/javascript": ["js", "code"],
+  "text/javascript": ["js", "code"],
+  "text/css": ["css", "code"],
+
+  // Archives
+  "application/zip": ["zip", "archive-viewer"],
+  "application/x-rar-compressed": ["rar", "archive-viewer"],
+  "application/x-7z-compressed": ["7z", "archive-viewer"],
+};
 
 document.querySelectorAll('.stepper button').forEach(btn => {
     btn.onclick = () => {
@@ -972,6 +1037,9 @@ class createRecentDocumentCards {
 
         this.viewBtn.addEventListener("click", async () => {
             const fileData = await getRepoDocument(this.fileId)
+            if (!(fileData.is_viewed)) {
+                await updateDocumentsView(this.fileId, true)
+            }
             fileFullViewerWrapper.classList.remove("Hide");
             viewerDocumentContentContainer.innerHTML = "";
             documentName.textContent = this.fileName;
@@ -1029,6 +1097,16 @@ class createDocumentCards {
             this.fileImage = document.createElement("img");
             this.fileImage.src = this.fileUrl;
             this.fileContainer.appendChild(this.fileImage);
+        } /*else if (this.fileType === "application/vnd.openxmlformats-officedocument.wordprocessingml.document") {
+            this.fileContainer.innerHTML = "Loading this document";
+            //this.initDisplayDocument(this.fileUrl, this.fileContainer);
+        }*/ else {
+            this.fileDiv = document.createElement("div");
+            this.fileDiv.classList.add("Other-Document-Style");
+            this.documentMessage = document.createElement("p");
+            this.documentMessage.textContent = this.normaliseDocumentType(fileType);
+            this.fileDiv.appendChild(this.documentMessage);
+            this.fileContainer.appendChild(this.fileDiv);
         }
         this.removeBtn = document.createElement("button");
         this.removeBtn.classList.add("removeBtn")
@@ -1061,6 +1139,9 @@ class createDocumentCards {
 
         this.fileContainer.addEventListener("click", async () => {
             const fileData = await getRepoDocument(this.fileId)
+            if (!(fileData.is_viewed)) {
+                await updateDocumentsView(this.fileId, true)
+            }
             fileFullViewerWrapper.classList.remove("Hide");
             viewerDocumentContentContainer.innerHTML = "";
             documentName.textContent = this.fileName;
@@ -1077,9 +1158,80 @@ class createDocumentCards {
                 fullImg.src = this.fileUrl;
                 fullImgCon.appendChild(fullImg)
                 viewerDocumentContentContainer.appendChild(fullImgCon)
+            } else {
+                if (this.returnRenderType(this.fileType) === "docx-preview") {
+                    this.initDisplayDocument(this.fileUrl, viewerDocumentContentContainer);
+                } else if (this.returnRenderType(this.fileType) === "iframe") {
+                    this.fileIframe = document.createElement("iframe");
+                    this.fileIframe.src = this.fileUrl;
+                    viewerDocumentContentContainer.appendChild(this.fileIframe)
+                }
             }
         })
     }
+
+    async initDisplayDocument(src, container) {
+        await this.displayDocument(src, container)
+    }
+
+    normaliseDocumentType(ext) {
+        const normalised = MIME_TO_RENDERER[ext];
+        if (normalised) return normalised[0];
+    }
+
+    returnRenderType(ext) {
+        const normalised = MIME_TO_RENDERER[ext];
+        if (normalised) return normalised[1];
+    }
+    
+    async displayDocument(src, container) {
+        container.innerHTML = "Loading document...";
+
+        try {
+            console.log("Fetching DOCX:", src);
+
+            const response = await fetch(src);
+
+            if (!response.ok) {
+                throw new Error(
+                    `HTTP error: ${response.status} ${response.statusText}`
+                );
+            }
+
+            // Retrieve the DOCX file as a Blob
+            const blob = await response.blob();
+
+            console.log("DOCX downloaded:", blob.size, "bytes");
+
+            // Clear loading message
+            container.innerHTML = "";
+
+            // Render the DOCX document
+            await renderAsync(blob, container, null, {
+                className: "docx",
+                inWrapper: true,
+                breakPages: true,
+                renderHeaders: true,
+                renderFooters: true,
+                renderFootnotes: true,
+                renderEndnotes: true
+            });
+
+            console.log("DOCX rendered successfully.");
+
+        } catch (error) {
+            console.error("DOCX rendering error:", error);
+
+            container.innerHTML = `
+                <div class="document-error">
+                    Unable to load document.
+                    <br>
+                    <small>${error.message}</small>
+                </div>
+            `;
+        }
+    }
+
 }
 
 class createFlashcardCards {
@@ -1206,7 +1358,7 @@ class createRecentReposCards {
 
         this.goToBtnCon = document.createElement("div");
         this.goToBtn = document.createElement("button");
-        this.goToBtn.textContent = "Go to StudyRepo";
+        this.goToBtn.textContent = "Go to repo";
         this.goToBtnCon.appendChild(this.goToBtn)
         this.goToBtnCon.classList.add("Go-To-Repo-Btn-Con")
 
@@ -1526,13 +1678,13 @@ class createGoalsReminderCards {
 
         this.completedCon = document.createElement("div");
         this.completed = document.createElement("p");
-        this.completed.textContent = `you have until ${date} at ${time}`;
+        this.completed.textContent = `expires: ${date} at ${time}`;
         this.completedCon.appendChild(this.completed);
 
         this.moreInfoCon.appendChild(this.lengthCon);
         this.moreInfoCon.appendChild(this.completedCon);
 
-        this.card.appendChild(this.cardTypeCon);
+        //this.card.appendChild(this.cardTypeCon);
         this.card.appendChild(this.moreInfoCon);
 
         recentGoalsSummary.appendChild(this.card);
@@ -1635,8 +1787,6 @@ class createEventCard {
         this.eventEnd = eventEnd;
         this.extendedProps = extendedProps;
 
-        console.log(this.extendedProps)
-
         const [startDate, startTime] = formatDateTimeString(this.eventStart)
         const [endDate, endTime] = formatDateTimeString(this.eventEnd)
 
@@ -1656,7 +1806,6 @@ class createEventCard {
         } else {
             this.eventTime.textContent = `${startDate}, ${startTime} - ${endDate}, ${endTime}`;
         }
-        console.log(this.eventStart)
         this.eventTimeCon.appendChild(this.eventTime)
         this.eventCard.appendChild(this.eventTimeCon)
 
@@ -1671,6 +1820,35 @@ class createEventCard {
         this.eventCard.appendChild(this.tagsContainer)
 
         upcomingEventsSummary.appendChild(this.eventCard);
+    }
+}
+
+class createMissionCard {
+    constructor(missionType, container, isCompleted = false) {
+        this.missionType = missionType;
+        this.isCompleted = isCompleted;
+
+        const MISSION_TEXT = {
+            study: "Study for 30 minutes",
+            notes: "Review 5 notes",
+            flashcards: "Review 5 flashcards",
+            documents: "Review 2 documents"
+        }
+
+        const missionCardsContainer = document.getElementById(container);
+
+        this.missionCard = document.createElement("div");
+        this.missionTextCon = document.createElement("div");
+        this.missionText = document.createElement("p");
+        this.missionText.classList.add(`${missionType}MissionCard`)
+        this.missionText.textContent = MISSION_TEXT[missionType];
+        this.missionTextCon.appendChild(this.missionText);
+
+        this.missionCard.classList.add("missionCard");
+
+        this.missionCard.appendChild(this.missionTextCon)
+
+        missionCardsContainer.appendChild(this.missionCard)
     }
 }
 
@@ -1742,7 +1920,6 @@ openScheduleBtn.addEventListener("click", async () => {
 })
 
 studyRepoBackBtn.addEventListener("click", async () => {
-
     await endRepoSession();
     setCurrentPage("studyReposPage");
     await showCurrentPage();
@@ -1898,6 +2075,11 @@ saveDocumentBtn.addEventListener("click", async () => {
 
 titlebtn.addEventListener("click", () => {
     location.reload();
+});
+
+goToLoginPageFromCheck.addEventListener("click", async () => {
+    setCurrentPage("loginPage");
+    await showCurrentPage()
 });
 
 editStudyRepoCancelBtn.addEventListener("click", () => {
@@ -2280,6 +2462,34 @@ function clearPreviews() {
     container.classList.add("Hide");
 }
 
+async function addInfoToUserInfoBar() {
+    const infoBarUser = document.getElementById("infoBarUser");
+    const infoBarDate = document.getElementById("infoBarDate");
+    const infoBarXp = document.getElementById("infoBarXp");
+    const infoBarLevel = document.getElementById("infoBarLevel");
+
+    const [XP, LEVEL] = await getExperienceAndLevel()
+
+    infoBarUser.textContent = await getCurrentuser();
+    infoBarDate.textContent = formatDateTimeString(new Date())[0];
+    infoBarXp.textContent = `${XP}XP`;
+    infoBarLevel.textContent = LEVEL;
+}
+
+async function getExperienceAndLevel() {
+    const res = await fetch('/api/experience/XP/getXPAndLevel', {
+        credentials: 'include'
+    })
+
+    const data = await res.json();
+
+    if (res.ok) {
+        return [data.XP, data.LEVEL]
+    } else {
+        console.error(data.error)
+    }
+}
+
 async function uploadDocuments() {
     const currentRepo = parseInt(localStorage.getItem("currentRepo"));
     const formData = new FormData();
@@ -2329,6 +2539,76 @@ async function getDocuments() {
     }
 }
 
+async function addMissionCards() {
+    document.getElementById("missionCardsContainerST").innerHTML = "";
+    document.getElementById("missionCardsContainerRR").innerHTML = "";
+    new createMissionCard("study", "missionCardsContainerST");
+    new createMissionCard("notes", "missionCardsContainerRR");
+    new createMissionCard("flashcards", "missionCardsContainerRR");
+    new createMissionCard("documents", "missionCardsContainerRR");
+
+    await updateMissionCards();
+}
+
+async function updateMissionCards() {
+    const missions = ["study", "notes", "flashcards", "documents"];
+    for (const mission of missions) {
+        await checkMissionCompleted(mission)
+    }
+}
+
+async function getMissionsStatus() {
+  const res = await fetch('/api/experience/missions/getStatus', {
+    credentials: 'include'
+  })
+
+  const data = await res.json();
+
+  if (res.ok) {
+    return data
+  } else {
+    return data.error
+  }
+}
+
+async function checkMissionCompleted(missionType) {
+    const data = await getMissionsStatus();
+
+    if (missionType === "study") {
+        if (data.mission_study_time_completed) {
+            applyMissionCompletedStyle(".studyMissionCard")
+        } else {
+            removeMissionCompletedStyle(".studyMissionCard")
+        }
+    } else if (missionType === "notes") {
+        if (data.mission_notes_completed) {
+            applyMissionCompletedStyle(".notesMissionCard")
+        } else {
+            removeMissionCompletedStyle(".notesMissionCard")
+        }
+    } else if (missionType === "flashcards") {
+        if (data.mission_flashcards_completed) {
+            applyMissionCompletedStyle(".flashcardsMissionCard")
+        } else {
+            removeMissionCompletedStyle(".flashcardsMissionCard")
+        }
+    } else if (missionType === "documents") {
+        if (data.mission_documents_completed) {
+            applyMissionCompletedStyle(".documentsMissionCard")
+        } else {
+            removeMissionCompletedStyle(".documentsMissionCard")
+        }
+    } 
+}
+
+function applyMissionCompletedStyle(cardClass) {
+    document.querySelector(cardClass).classList.add("strikeThroughClass")
+}
+
+function removeMissionCompletedStyle(cardClass) {
+    document.querySelector(cardClass).classList.remove("strikeThroughClass")
+}
+
 //END OF DOCUMENT INPUT SECTION
 
 function leaveEditMode() {
@@ -2375,10 +2655,8 @@ registerButton.addEventListener("click", async () => {
         const data = await res.json()
 
         if (res.ok) {
-            showMessageBox(registerPageMessageBox, "Account created! Going Home.")
-            setCurrentPage("homePage");
+            setCurrentPage("checkInboxPage");
             await showCurrentPage();
-            await showCurrentUser();
         } else {
             showMessageBox(registerPageMessageBox, data.error || "Something went wrong")
         }
@@ -2636,31 +2914,17 @@ document.addEventListener("click", async (event) => {
 })
 
 async function getLastReset() {
-    const res = await fetch(`/api/users/lastReset`, {
-        credentials: 'include'
-    })
-
-    const data = await res.json();
-
-    if (res.ok) {
-        return data.last_reset
-    } else {
-        return data.error
-    }
-}
-
-async function updateLastReset() {
-    const res = await fetch(`/api/users/updateLastReset`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
-    })
+    const res = await fetch("/api/users/lastReset", {
+        credentials: "include"
+    });
 
     const data = await res.json();
 
     if (!res.ok) {
-        return data.error
+        throw new Error(data.error || "Failed to fetch last reset date");
     }
+
+    return data.last_reset_date;
 }
 
 async function resetNotesViewed() {
@@ -2678,8 +2942,7 @@ async function resetNotesViewed() {
 }
 
 async function resetFlashcardsViewed() {
-
-    const res = await fetch(`/api/repos/resetFlashcardsView`, {
+    const res = await fetch('/api/repos/resetFlashcardsView', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
@@ -2692,15 +2955,37 @@ async function resetFlashcardsViewed() {
     }
 }
 
+async function resetDocumentsViewed() {
+    const res = await fetch('/api/files/resetDocumentsView', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include'
+    })
+
+    const data = await res.json();
+
+    if (!res.ok) {
+        return data.error
+    }
+}
+
 async function checkIfDayPassed() {
-    const lastReset = await getLastReset()
+    const lastReset = await getLastReset();
+
+    if (!lastReset || Number.isNaN(Date.parse(lastReset))) {
+        console.error("Invalid last reset date:", lastReset);
+        return;
+    }
+
     const today = new Date().toISOString().split("T")[0];
-    const lastResetDate = lastReset.split("T")[0];
+    const lastResetDate = new Date(lastReset).toISOString().split("T")[0];
 
     if (lastResetDate !== today) {
-        await updateLastReset();
-        await resetNotesViewed();
-        await resetFlashcardsViewed();
+        await Promise.all([
+            resetNotesViewed(),
+            resetFlashcardsViewed(),
+            resetDocumentsViewed()
+        ]);
     }
 }
 
@@ -2910,7 +3195,6 @@ favouriteBtn.addEventListener("click", async () => {
 })
 
 function showSelectedTimeframeStyle() {
-    console.log(timeframeOption)
     const timeframeBtns = [dailyGoalBtn, weeklyGoalBtn, monthlyGoalBtn, yearlyGoalBtn, customGoalBtn];
 
     timeframeBtns.forEach(btn => {
@@ -3246,8 +3530,6 @@ saveEventBtnModal.addEventListener("click", async () => {
         const event = calendar.getEventById(selectedEvent);
 
         event.setProp('title', updatedData.title);
-        console.log('start:', updatedData.start, 'end:', updatedData.end);
-        console.log('event before:', event.start, event.end);
         event.setDates(updatedData.start, updatedData.end);
         event.setProp('color', updatedData.color);
 
@@ -3282,7 +3564,6 @@ async function openEventEditorModal(id, title, colour, start, end, extendedProps
     eventTitleInputModal.value = title
     await showEventTypes(typesContainerModal)
     await showRepos(selectRepoContainerModal);
-    console.log(colour)
     colorPickerModal.color.hexString = colour;
 
     for (const child of typesContainerModal.children) {
@@ -3578,7 +3859,7 @@ async function getReposSummary() {
         } else {
             for (const obj of data) {
                 if (obj.is_starred) {
-                    createSpecialContainer(recentStudyReposSummary, "⭐️Starred Repos", "starredReposCon", "Recent-Starred-Repos-Container");
+                    createSpecialContainer(recentStudyReposSummary, ">Starred Repos", "starredReposCon", "Recent-Starred-Repos-Container");
                     break
                 }
             }
@@ -3662,7 +3943,7 @@ async function getDocumentsSummary() {
             recentDocumentsSummary.innerHTML = "";
             for (const obj of data) {
                 if (obj.is_favourite) {
-                    createSpecialContainer(recentDocumentsSummary, "❤️Favourite Documents", "favouriteDocumentsCon", "Recent-Favourite-Documents-Container");
+                    createSpecialContainer(recentDocumentsSummary, ">Favourite Documents", "favouriteDocumentsCon", "Recent-Favourite-Documents-Container");
                     break
                 }
             }
@@ -3683,6 +3964,7 @@ async function getUserStats() {
     const totalToday = document.getElementById("totalToday");
     const notesViewedToday = document.getElementById("notesViewedToday");
     const flashcardsViewedToday = document.getElementById("flashcardsViewedToday");
+    const documentsViewedToday = document.getElementById("documentsViewedToday");
 
     const currentStreakLabel = document.createElement("span");
     const totalHoursLabel = document.createElement("span");
@@ -3700,6 +3982,7 @@ async function getUserStats() {
     if (res.ok) {
         notesViewedToday.textContent = data.main.notes_today;
         flashcardsViewedToday.textContent = data.main.flashcards_today;
+        documentsViewedToday.textContent = data.main.documents_today;
         currentStreak.innerHTML = "";
         totalHours.innerHTML = "";
         totalToday.innerHTML = "";
@@ -3715,7 +3998,7 @@ async function getUserStats() {
         totalToday.appendChild(totalTodayLabel)
         totalToday.appendChild(totalTodayValue)
     } else {
-        console.log(data.error);
+        return data.error
     }
 }
 
@@ -3756,7 +4039,27 @@ async function updateFlashcardsView(flashcardId, isViewed) {
     if (res.ok) {
         return data
     } else {
-        console.log(data.error)
+        return data.error
+    }
+}
+
+async function updateDocumentsView(fileId, isViewed) {
+    const payload = {
+        isViewed: isViewed
+    }
+    const res = await fetch(`/api/files/${fileId}/documentsView`, {
+        method: 'PUT',
+        credentials: 'include',
+        headers: {'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+    })
+
+    const data = await res.json();
+
+    if (res.ok) {
+        return data
+    } else {
+        return data.error
     }
 }
 
@@ -3774,33 +4077,27 @@ async function getUserAnalytics(returnData = false, sessionId = -1) {
         }
         displayData(data);
     } else {
-        console.log(data.error)
+        return data.error
     }
 }
 
 function buildWeekData(rows) {
-    const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-    const today = new Date();
-    const dayOfWeek = today.getDay(); // 0 = Sun, 1 = Mon, ...
-    const daysSinceMonday = dayOfWeek === 0 ? 6 : dayOfWeek - 1;
-  
-    const monday = new Date(today);
-    monday.setDate(today.getDate() - daysSinceMonday);
-    monday.setHours(0, 0, 0, 0);
-  
-    const result = [];
-    for (let i = 0; i < 7; i++) {
-      const date = new Date(monday);
-      date.setDate(monday.getDate() + i);
-      const dateStr = date.toISOString().split('T')[0];
-  
-      const match = rows.find(r => new Date(r.day).toISOString().split('T')[0] === dateStr);
-      result.push({
-        day: days[i],
-        hours: match ? parseFloat(match.hours) : 0
-      });
-    }
-    return result;
+  const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  const today = new Date();
+  const daysSinceMonday = (today.getDay() + 6) % 7;
+
+  const monday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - daysSinceMonday);
+
+  const fmt = d =>
+    `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+  const byDay = new Map(rows.map(r => [String(r.day).slice(0, 10), r.hours]));
+
+  return days.map((label, i) => {
+    const date = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i);
+    const hours = byDay.get(fmt(date));
+    return { day: label, hours: hours != null ? Number(hours) : 0 };
+  });
 }
 
 function displayData(rows) {
@@ -3954,13 +4251,15 @@ async function startRepoSession() {
     }
 }
 
-async function endRepoSession(numNotesReviewed = 0, numFlashcardsReviewed = 0) {
+async function endRepoSession(numNotesReviewed = 0, numFlashcardsReviewed = 0, numDocumentsReviewed = 0) {
     const sessionId = parseInt(localStorage.getItem("sessionId"));
-    console.log(numNotesReviewed)
     const payload = {
         notesReviewed: numNotesReviewed,
-        flashcardsReviewed: numFlashcardsReviewed
+        flashcardsReviewed: numFlashcardsReviewed,
+        documentsReviewed: numDocumentsReviewed
     }
+
+    console.log(payload)
 
     const res = await fetch(`/api/repos/${sessionId}/sessionEnd`, {
         method: 'POST',
@@ -3972,17 +4271,17 @@ async function endRepoSession(numNotesReviewed = 0, numFlashcardsReviewed = 0) {
     const session = await res.json();  
 
     if (res.ok) {
-        console.log(session.id)
         await checkReviewedItems(session.id)
     } else {
-        console.log(session.error)
+        return session.error
     }
 }
 
-async function updateRepoSession(sessionId, numNotes, numFlashcards) {
+async function updateRepoSession(sessionId, numNotes, numFlashcards, numDocuments) {
     const payload = {
         numNotes: numNotes,
-        numFlashcards: numFlashcards
+        numFlashcards: numFlashcards,
+        numDocuments: numDocuments
     }
 
     const res = await fetch(`/api/users/${sessionId}/sessionUpdate`, {
@@ -4000,12 +4299,13 @@ async function updateRepoSession(sessionId, numNotes, numFlashcards) {
 }
 
 async function checkReviewedItems(sessionId) {
-    const userId = await getCurrentUserId();
     const notes = await getAllUserNotes();
     const flashcards = await getAllUserFlashcards();
+    const documents = await getAllUserDocuments()
     const analytics = await getUserAnalytics(true, sessionId);
     let sessionNotesCount = 0;
     let sessionFlashcardsCount = 0;
+    let sessionDocumentsCount = 0;
 
     for (let note of notes) {
         if (note.updated_at > analytics.started_at &&  note.updated_at < analytics.ended_at) {
@@ -4019,14 +4319,30 @@ async function checkReviewedItems(sessionId) {
         }
     }
 
-    await updateRepoSession(sessionId, sessionNotesCount, sessionFlashcardsCount);
+    for (let document of documents) {
+        if (document.updated_at > analytics.started_at &&  document.updated_at < analytics.ended_at) {
+            sessionDocumentsCount++
+        }
+    }
+
+    console.log(sessionNotesCount, sessionFlashcardsCount, sessionDocumentsCount)
+
+    await updateRepoSession(sessionId, sessionNotesCount, sessionFlashcardsCount, sessionDocumentsCount);
 }
 
 async function getUpcomingEventsSummary() {
     const events = await getEvents();
 
+    let allInHistory = true;
+
+    events.forEach(event => {
+        if (!event.inHistory) {
+            allInHistory = false
+        }
+    })
+
     upcomingEventsSummary.innerHTML = "";
-    if (events.length === 0) {
+    if (allInHistory) {
         const placeholder = document.createElement("p");
         placeholder.textContent = "Nothing upcoming";
         upcomingEventsSummary.appendChild(placeholder)
@@ -4635,7 +4951,7 @@ function showSelectedIsRepeatStyle() {
 }
 
 function hideAllPages() {
-    const Pages = [loginPageWrapper, registrationPageWrapper, homePageWrapper, settingsPageWrapper, studyReposPageWrapper, createStudyRepoPageWrapper, studyRepoPageWrapper, studyRepoNotePageWrapper, studyRepoFolderPageWrapper, addDocumentPageWrapper, studyRepoDocumentsPageWrapper, createFlashcardPageWrapper, goalsPageWrapper, createGoalPageWrapper, studyRepoSchedulePageWrapper, addEventPageWrapper];
+    const Pages = [loginPageWrapper, registrationPageWrapper, homePageWrapper, settingsPageWrapper, studyReposPageWrapper, createStudyRepoPageWrapper, studyRepoPageWrapper, studyRepoNotePageWrapper, studyRepoFolderPageWrapper, addDocumentPageWrapper, studyRepoDocumentsPageWrapper, createFlashcardPageWrapper, goalsPageWrapper, createGoalPageWrapper, studyRepoSchedulePageWrapper, addEventPageWrapper, checkInboxPageWrapper];
     Pages.forEach(page => {
         page.classList.add("Hide");
     })
@@ -4659,13 +4975,6 @@ export async function showCurrentPage() {
 
     hideAllPages();
 
-    const User = await getCurrentuser()
-    if (User === undefined) {
-        loginPageWrapper.classList.remove("Hide");
-        setCurrentPage("loginPage");
-        return
-    }
-
     if (currentPage === "loginPage") {
         loginPageWrapper.classList.remove("Hide");
     } else if (currentPage === "registerPage") {
@@ -4680,6 +4989,8 @@ export async function showCurrentPage() {
         await checkIfDayPassed();
         await checkIfGoalsCompleted();
         await getUpcomingEventsSummary();
+        await addMissionCards();
+        await addInfoToUserInfoBar();
     } else if (currentPage === "settingsPage") {
         settingsPageWrapper.classList.remove("Hide");
         await populateSettingsInfo()
@@ -4719,6 +5030,8 @@ export async function showCurrentPage() {
         addEventPageWrapper.classList.remove("Hide");
         await showEventTypes(typesContainer);
         await showRepos(selectRepoContainer);
+    } else if (currentPage === "checkInboxPage") {
+        checkInboxPageWrapper.classList.remove("Hide");
     } else {
         loginPageWrapper.classList.remove("Hide");
     }
@@ -4727,6 +5040,8 @@ export async function showCurrentPage() {
 }
 
 async function init() {
+    const currentPage = localStorage.getItem("currentPage")
+    if (!await getCurrentuser() && currentPage !== "checkInboxPage") setCurrentPage("loginPage")
     await showCurrentPage();
     await showCurrentUser();
 }

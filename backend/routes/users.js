@@ -1,7 +1,7 @@
 const express = require('express')
 const router = express.Router();
 const asyncHandler = require('../utils/asyncHandler.js')
-const { getUsers, getUser, updateUser, deleteUser, getUserStats, getUserAnalytics, getGoals, getGoal, createGoal, updateGoalCompletion, getLastReset, updateLastReset, updateUserAnalytics, getEventTypes, createEventType, updateEventType, deleteEventType, getEvents, createEvent, updateEvent, getEvent, deleteEvent } = require('../controllers/userController.js')
+const { getUsers, getUser, updateUser, deleteUser, getUserStats, getUserAnalytics, getGoals, getGoal, createGoal, updateGoalCompletion, getLastReset, updateUserAnalytics, getEventTypes, createEventType, updateEventType, deleteEventType, getEvents, createEvent, updateEvent, getEvent, deleteEvent } = require('../controllers/userController.js')
 const protect = require('../middleware/auth')
 
 router.get('/admin/allUsers', protect, asyncHandler(getUsers))
@@ -15,7 +15,6 @@ router.post('/goals', protect, asyncHandler(createGoal))
 router.post('/events/createType', protect, asyncHandler(createEventType))
 router.post('/events/createEvent', protect, asyncHandler(createEvent))
 router.put('/update', protect, asyncHandler(updateUser))
-router.put('/updateLastReset', protect, asyncHandler(updateLastReset))
 router.delete('/delete', protect, asyncHandler(deleteUser))
 
 router.get('/:eventId/events/getEvent', protect, asyncHandler(getEvent))

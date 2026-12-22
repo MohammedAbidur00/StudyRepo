@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict Kffq30dtAkUxWI4u6ph0vV7t4MhbzFnn9QVgeZeoGm7zg7RT3CUsIfrY0CF1aub
+\restrict WjyKVXi2JdmfXalWwVVflPdKC8QChQ8he22LC81Jcr1ZFkfY0bDTi7ctBNcPauQ
 
 -- Dumped from database version 16.14 (Homebrew)
 -- Dumped by pg_dump version 16.14 (Homebrew)
@@ -23,6 +23,35 @@ SET default_tablespace = '';
 SET default_table_access_method = heap;
 
 --
+-- Name: dailymission; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.dailymission (
+    id bigint NOT NULL,
+    user_id bigint NOT NULL,
+    mission_notes_completed boolean DEFAULT false NOT NULL,
+    mission_flashcards_completed boolean DEFAULT false NOT NULL,
+    mission_documents_completed boolean DEFAULT false NOT NULL,
+    mission_study_time_completed boolean DEFAULT false NOT NULL,
+    is_all_three boolean DEFAULT false NOT NULL
+);
+
+
+--
+-- Name: dailymission_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public.dailymission ALTER COLUMN id ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME public.dailymission_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
 -- Name: documents; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -35,7 +64,9 @@ CREATE TABLE public.documents (
     file_size integer,
     uploaded_at timestamp without time zone DEFAULT now(),
     user_id integer,
-    is_favourite boolean DEFAULT false NOT NULL
+    is_favourite boolean DEFAULT false NOT NULL,
+    is_viewed boolean DEFAULT false NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
 );
 
 
@@ -57,6 +88,58 @@ CREATE SEQUENCE public.documents_id_seq
 --
 
 ALTER SEQUENCE public.documents_id_seq OWNED BY public.documents.id;
+
+
+--
+-- Name: email_verification_tokens; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.email_verification_tokens (
+    id bigint NOT NULL,
+    user_id bigint NOT NULL,
+    token_hash text NOT NULL,
+    expires_at timestamp with time zone NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+
+--
+-- Name: email_verification_tokens_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public.email_verification_tokens ALTER COLUMN id ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME public.email_verification_tokens_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
+-- Name: eventtypes; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.eventtypes (
+    id bigint NOT NULL,
+    user_id bigint NOT NULL,
+    type text NOT NULL
+);
+
+
+--
+-- Name: eventtypes_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public.eventtypes ALTER COLUMN id ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME public.eventtypes_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
 
 
 --
@@ -135,7 +218,8 @@ CREATE TABLE public.reponotes (
     updated_at timestamp with time zone DEFAULT now() NOT NULL,
     is_viewed boolean DEFAULT false NOT NULL,
     user_id bigint NOT NULL,
-    last_accessed timestamp with time zone DEFAULT now()
+    last_accessed timestamp with time zone DEFAULT now(),
+    is_pinned boolean DEFAULT false NOT NULL
 );
 
 
@@ -169,7 +253,8 @@ CREATE TABLE public.useranalytics (
     started_at timestamp with time zone DEFAULT now() NOT NULL,
     ended_at timestamp with time zone,
     notes_reviewed integer,
-    flashcards_reviewed integer
+    flashcards_reviewed integer,
+    documents_reviewed integer DEFAULT 0 NOT NULL
 );
 
 
@@ -201,8 +286,6 @@ CREATE TABLE public.usergoals (
     end_time timestamp with time zone NOT NULL,
     completed boolean DEFAULT false NOT NULL,
     goal_length integer NOT NULL,
-    in_streak boolean DEFAULT false NOT NULL,
-    in_history boolean DEFAULT false NOT NULL,
     goal_restart boolean DEFAULT false NOT NULL,
     CONSTRAINT usergoals_check CHECK ((end_time >= start_time)),
     CONSTRAINT usergoals_goal_length_check CHECK ((goal_length > 0)),
@@ -226,6 +309,25 @@ ALTER TABLE public.usergoals ALTER COLUMN id ADD GENERATED ALWAYS AS IDENTITY (
 
 
 --
+-- Name: usergoals_with_status; Type: VIEW; Schema: public; Owner: -
+--
+
+CREATE VIEW public.usergoals_with_status AS
+ SELECT id,
+    user_id,
+    created_at,
+    goal_timeframe,
+    goal_type,
+    start_time,
+    end_time,
+    completed,
+    goal_length,
+    goal_restart,
+    (end_time < now()) AS in_history
+   FROM public.usergoals;
+
+
+--
 -- Name: userrepos; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -234,7 +336,8 @@ CREATE TABLE public.userrepos (
     user_id integer NOT NULL,
     reponame text NOT NULL,
     repodescription text,
-    last_accessed_at timestamp with time zone
+    last_accessed_at timestamp with time zone,
+    is_starred boolean DEFAULT false NOT NULL
 );
 
 
@@ -267,7 +370,10 @@ CREATE TABLE public.users (
     username text NOT NULL,
     email text NOT NULL,
     password_hash text,
-    role text DEFAULT 'user'::text NOT NULL
+    role text DEFAULT 'user'::text NOT NULL,
+    is_email_verified boolean DEFAULT false NOT NULL,
+    verified_at timestamp with time zone,
+    created_at timestamp with time zone DEFAULT now()
 );
 
 
@@ -302,7 +408,8 @@ CREATE TABLE public.userschedule (
     start_time timestamp with time zone DEFAULT now() NOT NULL,
     end_time timestamp with time zone NOT NULL,
     colour text,
-    entended_props jsonb
+    extended_props jsonb NOT NULL,
+    CONSTRAINT user_schedule_check CHECK ((end_time >= start_time))
 );
 
 
@@ -321,6 +428,22 @@ ALTER TABLE public.userschedule ALTER COLUMN id ADD GENERATED ALWAYS AS IDENTITY
 
 
 --
+-- Name: userschedule_with_status; Type: VIEW; Schema: public; Owner: -
+--
+
+CREATE VIEW public.userschedule_with_status AS
+ SELECT id,
+    user_id,
+    title,
+    start_time,
+    end_time,
+    colour,
+    extended_props,
+    (end_time < now()) AS in_history
+   FROM public.userschedule;
+
+
+--
 -- Name: userstats; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -330,7 +453,9 @@ CREATE TABLE public.userstats (
     user_id bigint NOT NULL,
     completed_today boolean DEFAULT false NOT NULL,
     updated_at timestamp with time zone DEFAULT now() NOT NULL,
-    last_reset timestamp with time zone DEFAULT now()
+    userxpsum bigint DEFAULT 0 NOT NULL,
+    last_completed timestamp with time zone DEFAULT now() NOT NULL,
+    last_reset_date date
 );
 
 
@@ -384,11 +509,43 @@ ALTER TABLE ONLY public.users ALTER COLUMN id SET DEFAULT nextval('public.users_
 
 
 --
+-- Name: dailymission dailymission_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.dailymission
+    ADD CONSTRAINT dailymission_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: documents documents_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.documents
     ADD CONSTRAINT documents_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: email_verification_tokens email_verification_tokens_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.email_verification_tokens
+    ADD CONSTRAINT email_verification_tokens_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: email_verification_tokens email_verification_tokens_token_hash_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.email_verification_tokens
+    ADD CONSTRAINT email_verification_tokens_token_hash_key UNIQUE (token_hash);
+
+
+--
+-- Name: eventtypes eventtypes_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.eventtypes
+    ADD CONSTRAINT eventtypes_pkey PRIMARY KEY (id);
 
 
 --
@@ -488,10 +645,25 @@ ALTER TABLE ONLY public.userstats
 
 
 --
+-- Name: idx_evt_user; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_evt_user ON public.email_verification_tokens USING btree (user_id);
+
+
+--
 -- Name: idx_usergoals_user_id; Type: INDEX; Schema: public; Owner: -
 --
 
 CREATE INDEX idx_usergoals_user_id ON public.usergoals USING btree (user_id);
+
+
+--
+-- Name: dailymission dailymission_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.dailymission
+    ADD CONSTRAINT dailymission_user_id_fkey FOREIGN KEY (user_id) REFERENCES public.users(id) ON DELETE CASCADE;
 
 
 --
@@ -508,6 +680,22 @@ ALTER TABLE ONLY public.documents
 
 ALTER TABLE ONLY public.documents
     ADD CONSTRAINT documents_user_id_fkey FOREIGN KEY (user_id) REFERENCES public.users(id) ON DELETE CASCADE;
+
+
+--
+-- Name: email_verification_tokens email_verification_tokens_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.email_verification_tokens
+    ADD CONSTRAINT email_verification_tokens_user_id_fkey FOREIGN KEY (user_id) REFERENCES public.users(id) ON DELETE CASCADE;
+
+
+--
+-- Name: eventtypes eventtypes_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.eventtypes
+    ADD CONSTRAINT eventtypes_user_id_fkey FOREIGN KEY (user_id) REFERENCES public.users(id);
 
 
 --
@@ -626,5 +814,5 @@ ALTER TABLE ONLY public.userstats
 -- PostgreSQL database dump complete
 --
 
-\unrestrict Kffq30dtAkUxWI4u6ph0vV7t4MhbzFnn9QVgeZeoGm7zg7RT3CUsIfrY0CF1aub
+\unrestrict WjyKVXi2JdmfXalWwVVflPdKC8QChQ8he22LC81Jcr1ZFkfY0bDTi7ctBNcPauQ
 

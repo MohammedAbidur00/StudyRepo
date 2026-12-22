@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SRVerify</title>
+
+    <style>
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+            flex-direction: column;
+        }
+        
+        div {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            text-align: center;
+        }
+
+        div button {
+            padding: 8px 15px;
+            border: black 1.5px solid;
+            font-family: monospace;
+            font-size: 30px;
+            border-radius: 10px;
+            background-color: white;
+        }
+
+        div p {
+            font-family: monospace;
+            font-weight: bold;
+            font-size: 20px;
+        }
+
+        button {
+            transition: all 0.1s ease;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.35);
+        }
+
+        button:hover {
+            box-shadow: 0 2px 5px rgba(0,0,0,0.35);
+        }
+
+        button:active {
+            transform: translateY(1px);
+            box-shadow: inset 0 1px 5px rgba(0,0,0,0.35);
+        }
+    </style>
+</head>
+<body>
+    <div>
+        <p>Press the button below to verify your account</p>
+    </div>
+    <div>
+        <button>Verify your email</button>
+    </div>
+</body>
+</html>

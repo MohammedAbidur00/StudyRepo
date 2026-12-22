@@ -6,9 +6,12 @@ const userRouter = require('./routes/users')
 const authRouter = require('./routes/auth')
 const repoRouter = require('./routes/repos')
 const filesRouter = require('./routes/files')
+const experienceRouter = require('./routes/experience')
 const errorHandler = require('./middleware/errorHandler')
 const cors = require('cors')
 const cookieParser = require('cookie-parser')
+const { types } = require('pg');
+types.setTypeParser(1082, val => val);
 
 app.use(cors({
     origin: process.env.CLIENT_URL || 'http://localhost:5500',
@@ -20,6 +23,7 @@ app.use('/api/users', userRouter)
 app.use('/api/auth', authRouter)
 app.use('/api/repos', repoRouter)
 app.use('/api/files', filesRouter)
+app.use('/api/experience', experienceRouter)
 
 app.use((req, res) => {
     res.status(404).json({ message: 'route not found'});

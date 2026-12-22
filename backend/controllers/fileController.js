@@ -1,5 +1,6 @@
 const pool = require('../db')
 const { uploadToR2, deleteFromR2, deleteMultipleFromR2 } = require('../r2')
+const { addXP, updateMissionCompleted } = require('../controllers/xpController')
 
 async function saveDocumentToDB(file, url, repoId, userId) {
     const result = await pool.query(
@@ -88,4 +89,34 @@ const updateFavourite = async (req, res) => {
     res.status(200).json(result.rows[0]);
 }
 
-module.exports = { getFile, getFiles, uploadFiles, deleteFile, getAllFiles, updateFavourite }
+const updateFileViewed = async (req, res) => {
+    const user_id = req.user.id
+    const { fileId } = req.params
+    const { isViewed } = req.body
+
+    const result = await pool.query('UPDATE documents SET is_viewed = $1, updated_at = NOW() WHERE user_id = $2 AND id = $3 AND is_viewed = false RETURNING *', [isViewed, user_id, fileId])
+
+    if (result.rows.length === 0) {
+        return res.status(404).json({ error: 'Document not found' })
+    }
+
+    if (isViewed) {
+        try {
+            await addXP(user_id, "document_reviewed")
+            await updateMissionCompleted(user_id, "documents_review")
+        } catch (err) {
+            console.error(`failed to add XP: ${err}`)
+        }
+    }
+
+    res.status(200).json(result.rows[0])
+}
+
+const resetFilesViewed = async (req, res) => {
+    const user_id = req.user.id
+    const isViewed = false
+    const result = await pool.query('UPDATE documents SET is_viewed = $1 WHERE user_id = $2 RETURNING *', [isViewed, user_id])
+    res.status(200).json(result.rows)
+}
+
+module.exports = { getFile, getFiles, uploadFiles, deleteFile, getAllFiles, updateFavourite, updateFileViewed, resetFilesViewed }

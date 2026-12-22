@@ -2,6 +2,12 @@ const pool = require('../db')
 const bcrypt = require('bcrypt')
 const jwt = require('jsonwebtoken')
 const { registerSchema, loginSchema } = require('../validators/authValidator')
+const { sendVerification } = require('../verifyEmail')
+
+async function addTables(userId) {
+  await pool.query('INSERT INTO userstats (user_id) VALUES ($1)', [userId])
+  await pool.query('INSERT INTO dailymission (user_id) VALUES ($1)', [userId])
+}
 
 const register = async (req, res) => { 
   try {
@@ -24,23 +30,9 @@ const register = async (req, res) => {
 
     const user = result.rows[0]
 
-    await pool.query('INSERT INTO userstats (user_id) VALUES ($1)', [user.id])
-
-    // create a token
-    const token = jwt.sign(
-      { id: user.id, role: user.role },
-      process.env.JWT_SECRET,
-      { expiresIn: '7d' }
-    )
-
-    res.cookie('token', token, {
-      httpOnly: true,    // JS cannot access this cookie
-      secure: process.env.NODE_ENV === 'production',     // set to true in production (requires HTTPS)
-      sameSite: 'lax',  // protects against CSRF attacks
-      maxAge: 7 * 24 * 60 * 60 * 1000  // 7 days in milliseconds
-    })
+    sendVerification(user).catch(console.error)
     
-    res.json({ message: 'Registered successfully', username: user.username })
+    res.json({ message: 'Registered successfully, verify email to access account', username: user.username })
   } catch (err) {
     console.error(err)
 
